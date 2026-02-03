@@ -1,0 +1,250 @@
+        <section id="session-tips">
+            <h3>セッション管理のコツ</h3>
+
+            <p>
+                tmuxセッションを効果的に使うためのベストプラクティスとヒントを紹介します。
+                セッション名の付け方や、複数セッションの管理方法を理解することで、作業効率が大幅に向上します。
+            </p>
+
+            <h4>セッション名の命名規則とベストプラクティス</h4>
+
+            <p>
+                セッション名は、後から識別しやすく、入力しやすいものにすることが重要です。
+                以下の命名規則を参考にしてください。
+            </p>
+
+            <div class="highlight">
+                <strong>推奨する命名パターン</strong>
+                <ul>
+                    <li><strong>プロジェクト名を使う</strong>：<code>myapp-backend</code>, <code>myapp-frontend</code></li>
+                    <li><strong>作業の種類で分ける</strong>：<code>development</code>, <code>testing</code>, <code>monitoring</code></li>
+                    <li><strong>クライアント名やタスク名</strong>：<code>client-a</code>, <code>bugfix-123</code></li>
+                </ul>
+            </div>
+
+            <h5>命名のポイント</h5>
+            <ul>
+                <li><strong>短く、わかりやすく</strong>：長すぎる名前は入力が面倒です（10～20文字程度が理想）</li>
+                <li><strong>一意性を保つ</strong>：同じ名前のセッションは作成できません</li>
+                <li><strong>英数字とハイフン・アンダースコアを推奨</strong>：特殊文字（スペース、記号）はトラブルの元です</li>
+                <li><strong>小文字を使う</strong>：大文字小文字を混在させると、タイプミスが起きやすくなります</li>
+            </ul>
+
+            <h4>セッション名の変更方法</h4>
+
+            <p>
+                既存のセッション名を変更したい場合、セッション内から簡単に変更できます。
+            </p>
+
+            <p>
+                <strong>キーバインド</strong>：<span class="key">Ctrl+B</span> → <span class="key">$</span>
+            </p>
+
+            <p>
+                プロンプトが表示されるので、新しいセッション名を入力してEnterを押します。
+            </p>
+
+            <pre><code># セッション名の変更手順
+1. セッション内で Ctrl+B を押す
+2. $ を押す
+3. 新しいセッション名を入力
+4. Enter で確定</code></pre>
+
+            <h4>デタッチの重要性：SSHが切れても作業が継続する理由</h4>
+
+            <p>
+                <strong>デタッチ</strong>は、tmuxの最も強力な機能の一つです。
+                セッションから一時的に抜けるだけで、セッション自体はバックグラウンドで動き続けます。
+            </p>
+
+            <div class="highlight">
+                <strong>デタッチのキーバインド</strong>：<span class="key">Ctrl+B</span> → <span class="key">D</span>
+            </div>
+
+            <h5>なぜSSH切断でも作業が継続するのか</h5>
+
+            <p>
+                通常、SSHでリモートサーバーに接続して作業している場合、SSH接続が切れると以下のような問題が発生します：
+            </p>
+
+            <ul>
+                <li>実行中のコマンドが強制終了される</li>
+                <li>開いていたファイルが閉じられる</li>
+                <li>作業環境が全て失われ、再度セットアップが必要</li>
+            </ul>
+
+            <p>
+                しかし、tmuxセッション内で作業している場合は異なります：
+            </p>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>状況</th>
+                        <th>tmux未使用</th>
+                        <th>tmux使用（デタッチ後）</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>SSH接続切断</td>
+                        <td>❌ 全ての作業が失われる</td>
+                        <td>✅ セッションは継続</td>
+                    </tr>
+                    <tr>
+                        <td>実行中のプログラム</td>
+                        <td>❌ 強制終了</td>
+                        <td>✅ バックグラウンドで実行継続</td>
+                    </tr>
+                    <tr>
+                        <td>再接続後</td>
+                        <td>❌ 最初からやり直し</td>
+                        <td>✅ アタッチして続きから再開</td>
+                    </tr>
+                    <tr>
+                        <td>長時間タスク（バックアップ等）</td>
+                        <td>❌ 接続を保ち続ける必要がある</td>
+                        <td>✅ デタッチしてログアウト可能</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h5>デタッチの仕組み</h5>
+
+            <p>
+                tmuxは、ターミナルエミュレータとシェルの間に「仮想ターミナル層」を作ります。
+                SSH接続が切れても、この仮想ターミナル層（tmuxセッション）はサーバー上で動き続けます。
+            </p>
+
+            <pre><code># 典型的な使用例
+ssh user@server.com          # サーバーに接続
+tmux new -s work             # tmuxセッション開始
+./long-running-task.sh       # 長時間タスクを開始
+
+# この時点でネットワークが切れても大丈夫！
+
+# 再接続後...
+ssh user@server.com          # 再度サーバーに接続
+tmux attach -t work          # セッションに再接続
+# → タスクはそのまま実行中！</code></pre>
+
+            <h4>複数セッションの使い分け例</h4>
+
+            <p>
+                複数のプロジェクトや作業を並行して進める場合、セッションごとに分けて管理すると効率的です。
+            </p>
+
+            <h5>パターン1：プロジェクトごとに分ける</h5>
+
+            <pre><code># プロジェクトAのセッション
+tmux new -s project-a
+cd ~/projects/project-a
+vim src/main.py
+
+# デタッチ（Ctrl+B → D）
+
+# プロジェクトBのセッション
+tmux new -s project-b
+cd ~/projects/project-b
+npm start
+
+# セッション一覧確認
+tmux ls
+# project-a: 1 windows
+# project-b: 1 windows
+
+# セッション切り替え（Ctrl+B → S）で即座に切り替え</code></pre>
+
+            <h5>パターン2：作業の種類で分ける</h5>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>セッション名</th>
+                        <th>用途</th>
+                        <th>ウィンドウ構成例</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>development</code></td>
+                        <td>開発作業</td>
+                        <td>エディタ / サーバー実行 / Git操作</td>
+                    </tr>
+                    <tr>
+                        <td><code>testing</code></td>
+                        <td>テスト実行</td>
+                        <td>テスト実行 / カバレッジ確認 / ログ監視</td>
+                    </tr>
+                    <tr>
+                        <td><code>monitoring</code></td>
+                        <td>システム監視</td>
+                        <td>CPU/メモリ監視 / ログストリーム / アラート確認</td>
+                    </tr>
+                    <tr>
+                        <td><code>deploy</code></td>
+                        <td>デプロイ作業</td>
+                        <td>デプロイスクリプト / デプロイログ / 本番環境接続</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h5>パターン3：クライアントやタスクで分ける</h5>
+
+            <pre><code># クライアントごとにセッションを作成
+tmux new -s client-alpha
+tmux new -s client-beta
+tmux new -s client-gamma
+
+# タスクIDでセッションを作成
+tmux new -s issue-1234
+tmux new -s bugfix-5678
+tmux new -s feature-9012</code></pre>
+
+            <div class="highlight">
+                <strong>セッション管理のベストプラクティス</strong>
+                <ul>
+                    <li><strong>1プロジェクト = 1セッション</strong>を基本にする</li>
+                    <li><strong>定期的に不要なセッションを削除</strong>：<code>tmux kill-session -t セッション名</code></li>
+                    <li><strong>セッション一覧を確認する習慣</strong>：<code>tmux ls</code>で現在のセッションを把握</li>
+                    <li><strong>作業終了時は明示的にセッションを終了</strong>：無駄なセッションを残さない</li>
+                </ul>
+            </div>
+
+            <h5>複数セッション間の切り替え</h5>
+
+            <p>
+                tmux内部から別のセッションに切り替える方法：
+            </p>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>操作</th>
+                        <th>キーバインド</th>
+                        <th>説明</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>セッション一覧表示</td>
+                        <td><span class="key">Ctrl+B</span> → <span class="key">S</span></td>
+                        <td>対話的に選択して切り替え</td>
+                    </tr>
+                    <tr>
+                        <td>前のセッション</td>
+                        <td><span class="key">Ctrl+B</span> → <span class="key">(</span></td>
+                        <td>セッションリストの前へ</td>
+                    </tr>
+                    <tr>
+                        <td>次のセッション</td>
+                        <td><span class="key">Ctrl+B</span> → <span class="key">)</span></td>
+                        <td>セッションリストの次へ</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p>
+                これらのコツを活用することで、tmuxセッションを効率的に管理し、生産性を最大化できます。
+            </p>
+        </section>

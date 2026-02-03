@@ -1,0 +1,112 @@
+<section id="best10">
+    <div class="highlight" style="background: linear-gradient(135deg, #fff3cd 0%, #ffe69c 100%); border-left: 5px solid #ff9800; padding: 2rem; margin-bottom: 2rem;">
+        <h3 style="color: #e65100; margin-top: 0; font-size: 1.8rem; margin-bottom: 1rem;">
+            ⭐ まずこれだけ覚えろ！ベスト10
+        </h3>
+        <p style="color: #555; font-size: 1.1rem; margin-bottom: 0;">
+            <strong>全部のキーバインドを覚える必要はありません。</strong><br>
+            最初はこの10個だけ覚えれば、tmuxの便利さを十分に体感できます。<br>
+            使いながら少しずつ増やしていきましょう。
+        </p>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 80px; text-align: center;">優先度</th>
+                <th style="width: 220px;">キーバインド</th>
+                <th style="width: 200px;">動作</th>
+                <th>使用場面</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr style="background: linear-gradient(to right, #fff9e6, transparent);">
+                <td style="text-align: center; font-size: 1.2rem; font-weight: bold; color: #ff6b6b;">★1</td>
+                <td><span class="key">Ctrl+B</span> → <span class="key">D</span></td>
+                <td><strong>デタッチ</strong><br><small>（セッションから離脱）</small></td>
+                <td>作業を中断して後で再開したい時<br><small>セッションは維持されます</small></td>
+            </tr>
+            <tr style="background: linear-gradient(to right, #fff9e6, transparent);">
+                <td style="text-align: center; font-size: 1.2rem; font-weight: bold; color: #ff6b6b;">★2</td>
+                <td><span class="key">Ctrl+B</span> → <span class="key">C</span></td>
+                <td><strong>新しいウィンドウを作成</strong></td>
+                <td>作業スペースを増やしたい時<br><small>複数のタスクを並行作業</small></td>
+            </tr>
+            <tr>
+                <td style="text-align: center; font-size: 1.2rem; font-weight: bold; color: #ffa726;">★3</td>
+                <td><span class="key">Ctrl+B</span> → <span class="key">N</span></td>
+                <td><strong>次のウィンドウへ移動</strong></td>
+                <td>ウィンドウ間の移動<br><small>Next window</small></td>
+            </tr>
+            <tr>
+                <td style="text-align: center; font-size: 1.2rem; font-weight: bold; color: #ffa726;">★4</td>
+                <td><span class="key">Ctrl+B</span> → <span class="key">P</span></td>
+                <td><strong>前のウィンドウへ移動</strong></td>
+                <td>ウィンドウ間の移動<br><small>Previous window</small></td>
+            </tr>
+            <tr style="background: linear-gradient(to right, #f0f8ff, transparent);">
+                <td style="text-align: center; font-size: 1.2rem; font-weight: bold; color: #42a5f5;">★5</td>
+                <td><span class="key">Ctrl+B</span> → <span class="key">%</span></td>
+                <td><strong>ペインを左右に分割</strong></td>
+                <td>画面を縦に分けたい時<br><small>エディタとログを並べるなど</small></td>
+            </tr>
+            <tr style="background: linear-gradient(to right, #f0f8ff, transparent);">
+                <td style="text-align: center; font-size: 1.2rem; font-weight: bold; color: #42a5f5;">★6</td>
+                <td><span class="key">Ctrl+B</span> → <span class="key">"</span></td>
+                <td><strong>ペインを上下に分割</strong></td>
+                <td>画面を横に分けたい時<br><small>コマンドとログを上下に</small></td>
+            </tr>
+            <tr style="background: linear-gradient(to right, #f0f8ff, transparent);">
+                <td style="text-align: center; font-size: 1.2rem; font-weight: bold; color: #42a5f5;">★7</td>
+                <td><span class="key">Ctrl+B</span> → <span class="key">矢印キー</span></td>
+                <td><strong>ペイン間を移動</strong></td>
+                <td>分割した画面間の移動<br><small>↑↓←→ で直感的に</small></td>
+            </tr>
+            <tr>
+                <td style="text-align: center; font-size: 1.2rem; font-weight: bold; color: #66bb6a;">★8</td>
+                <td><span class="key">Ctrl+B</span> → <span class="key">X</span></td>
+                <td><strong>現在のペインを閉じる</strong></td>
+                <td>不要なペインを削除<br><small>確認メッセージが表示されます</small></td>
+            </tr>
+            <tr>
+                <td style="text-align: center; font-size: 1.2rem; font-weight: bold; color: #9575cd;">★9</td>
+                <td><span class="key">Ctrl+B</span> → <span class="key">[</span></td>
+                <td><strong>コピーモードに入る</strong></td>
+                <td>スクロールや文字列コピー<br><small>矢印キーでスクロール可能</small></td>
+            </tr>
+            <tr>
+                <td style="text-align: center; font-size: 1.2rem; font-weight: bold; color: #78909c;">★10</td>
+                <td><span class="key">Ctrl+B</span> → <span class="key">?</span></td>
+                <td><strong>キーバインド一覧を表示</strong></td>
+                <td>操作を忘れた時<br><small>全てのキーバインドを確認</small></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="highlight" style="margin-top: 2rem;">
+        <strong>💡 学習のコツ</strong>
+        <ul style="margin-top: 0.5rem; margin-bottom: 0;">
+            <li><strong>★1〜2</strong> をまず覚える → tmuxの基本が使えるように</li>
+            <li><strong>★3〜4</strong> を追加 → 複数ウィンドウの切り替えが快適に</li>
+            <li><strong>★5〜7</strong> を追加 → 画面分割で生産性が飛躍的に向上</li>
+            <li><strong>★8〜10</strong> を追加 → 日常的な操作が自由自在に</li>
+        </ul>
+    </div>
+
+    <div style="background: #e8f5e9; border: 2px solid #4caf50; border-radius: 8px; padding: 1.5rem; margin-top: 2rem;">
+        <h4 style="color: #2e7d32; margin-top: 0; margin-bottom: 1rem;">
+            🎯 最初の5分で試してみよう
+        </h4>
+        <ol style="color: #555; line-height: 2;">
+            <li>ターミナルで <code style="background: #fff; padding: 0.2rem 0.5rem; border-radius: 3px; color: #d32f2f;">tmux</code> と入力 → tmux起動</li>
+            <li><span class="key">Ctrl+B</span> → <span class="key">C</span> → 新しいウィンドウ作成</li>
+            <li><span class="key">Ctrl+B</span> → <span class="key">N</span> / <span class="key">P</span> → ウィンドウ切り替え</li>
+            <li><span class="key">Ctrl+B</span> → <span class="key">%</span> → 画面を左右に分割</li>
+            <li><span class="key">Ctrl+B</span> → <span class="key">矢印キー</span> → ペイン間を移動</li>
+            <li><span class="key">Ctrl+B</span> → <span class="key">D</span> → デタッチして終了</li>
+        </ol>
+        <p style="color: #2e7d32; font-weight: bold; margin-bottom: 0;">
+            この6ステップで、tmuxの威力を実感できます！
+        </p>
+    </div>
+</section>

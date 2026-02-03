@@ -1,0 +1,291 @@
+<!-- Before/After 対比セクション -->
+<!-- 統合時の挿入位置: ユースケースセクション（#use-cases）の冒頭 -->
+
+<style>
+    /* Before/After 対比レイアウト用スタイル */
+    .comparison-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        margin: 1.5rem 0;
+    }
+
+    .comparison-card {
+        border-radius: 8px;
+        padding: 1.5rem;
+        position: relative;
+    }
+
+    .comparison-card.before {
+        background: linear-gradient(135deg, #fff5f5 0%, #fed7d7 100%);
+        border: 2px solid #fc8181;
+    }
+
+    .comparison-card.after {
+        background: linear-gradient(135deg, #f0fff4 0%, #c6f6d5 100%);
+        border: 2px solid #68d391;
+    }
+
+    .comparison-card h4 {
+        margin: 0 0 1rem 0;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid currentColor;
+    }
+
+    .comparison-card.before h4 {
+        color: #c53030;
+    }
+
+    .comparison-card.after h4 {
+        color: #276749;
+    }
+
+    .comparison-card .icon {
+        font-size: 1.5rem;
+        margin-right: 0.5rem;
+    }
+
+    .comparison-card ul {
+        margin: 0;
+        padding-left: 1.5rem;
+    }
+
+    .comparison-card li {
+        margin-bottom: 0.5rem;
+    }
+
+    .scenario-box {
+        background: white;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        padding: 1.5rem;
+        margin: 2rem 0;
+    }
+
+    .scenario-box h3 {
+        color: #667eea;
+        margin-top: 0;
+        display: flex;
+        align-items: center;
+    }
+
+    .scenario-box h3 .number {
+        background: #667eea;
+        color: white;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 0.75rem;
+        font-size: 1rem;
+    }
+
+    .result-highlight {
+        margin-top: 1rem;
+        padding: 0.75rem 1rem;
+        border-radius: 4px;
+        font-weight: 500;
+    }
+
+    .comparison-card.before .result-highlight {
+        background: #fff5f5;
+        color: #c53030;
+        border-left: 4px solid #fc8181;
+    }
+
+    .comparison-card.after .result-highlight {
+        background: #f0fff4;
+        color: #276749;
+        border-left: 4px solid #68d391;
+    }
+
+    @media (max-width: 768px) {
+        .comparison-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<section id="before-after">
+    <h2>Before/After: tmuxで変わる作業効率</h2>
+
+    <p>
+        tmuxを使うと日常の作業がどう変わるのか、具体的なシナリオで比較してみましょう。
+        「tmuxなし」と「tmuxあり」の違いを実感してください。
+    </p>
+
+    <!-- シナリオ1: SSH切断 -->
+    <div class="scenario-box">
+        <h3><span class="number">1</span>SSH作業中に接続が切れた場合</h3>
+
+        <div class="comparison-grid">
+            <div class="comparison-card before">
+                <h4><span class="icon">:(</span>Before: tmuxなし</h4>
+                <ul>
+                    <li>サーバーに接続して重要な処理を実行中...</li>
+                    <li>突然ネットワークが不安定に</li>
+                    <li>SSH接続が切断される</li>
+                    <li>実行中のプロセスも強制終了</li>
+                </ul>
+                <div class="result-highlight">
+                    処理が中断され、データが中途半端な状態に。最初からやり直し...
+                </div>
+            </div>
+
+            <div class="comparison-card after">
+                <h4><span class="icon">:)</span>After: tmuxあり</h4>
+                <ul>
+                    <li>tmuxセッション内で処理を実行中...</li>
+                    <li>突然ネットワークが不安定に</li>
+                    <li>SSH接続が切断される</li>
+                    <li><strong>tmuxセッションは継続中</strong></li>
+                </ul>
+                <div class="result-highlight">
+                    再接続して <code>tmux attach</code> するだけ。処理は何事もなく継続！
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- シナリオ2: 複数ターミナル -->
+    <div class="scenario-box">
+        <h3><span class="number">2</span>複数のターミナルを同時に使いたい場合</h3>
+
+        <div class="comparison-grid">
+            <div class="comparison-card before">
+                <h4><span class="icon">:(</span>Before: tmuxなし</h4>
+                <ul>
+                    <li>ターミナル1: エディタを開く</li>
+                    <li>ターミナル2: サーバーを起動</li>
+                    <li>ターミナル3: ログを監視</li>
+                    <li>ターミナル4: テストを実行</li>
+                </ul>
+                <div class="result-highlight">
+                    ウィンドウが散乱。どれがどれだか分からない。切り替えも面倒...
+                </div>
+            </div>
+
+            <div class="comparison-card after">
+                <h4><span class="icon">:)</span>After: tmuxあり</h4>
+                <ul>
+                    <li>1つのウィンドウをペインで分割</li>
+                    <li>左上: エディタ</li>
+                    <li>右上: サーバー</li>
+                    <li>下: ログ監視 + テスト</li>
+                </ul>
+                <div class="result-highlight">
+                    1画面で全てを把握。<span class="key">Ctrl+B</span> → <span class="key">矢印</span>で瞬時に移動！
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- シナリオ3: 長時間ジョブ -->
+    <div class="scenario-box">
+        <h3><span class="number">3</span>長時間かかるジョブを実行する場合</h3>
+
+        <div class="comparison-grid">
+            <div class="comparison-card before">
+                <h4><span class="icon">:(</span>Before: tmuxなし</h4>
+                <ul>
+                    <li>大規模なビルドを開始（推定2時間）</li>
+                    <li>ターミナルを閉じられない</li>
+                    <li>PCをスリープにできない</li>
+                    <li>退勤もできない...</li>
+                </ul>
+                <div class="result-highlight">
+                    処理が終わるまでPCの前で待機。他の作業もできず時間の無駄...
+                </div>
+            </div>
+
+            <div class="comparison-card after">
+                <h4><span class="icon">:)</span>After: tmuxあり</h4>
+                <ul>
+                    <li>tmuxセッションでビルドを開始</li>
+                    <li><span class="key">Ctrl+B</span> → <span class="key">D</span>でデタッチ</li>
+                    <li>PCを閉じて退勤OK</li>
+                    <li>翌日に結果を確認</li>
+                </ul>
+                <div class="result-highlight">
+                    バックグラウンドで処理が継続。自由に離席できる！
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- シナリオ4: 作業環境の保存 -->
+    <div class="scenario-box">
+        <h3><span class="number">4</span>作業環境を保存・復元したい場合</h3>
+
+        <div class="comparison-grid">
+            <div class="comparison-card before">
+                <h4><span class="icon">:(</span>Before: tmuxなし</h4>
+                <ul>
+                    <li>プロジェクトA用にターミナルを5つ開く</li>
+                    <li>各種サーバーやツールを起動</li>
+                    <li>プロジェクトBに切り替えるため全部閉じる</li>
+                    <li>戻る時にまた全部やり直し</li>
+                </ul>
+                <div class="result-highlight">
+                    プロジェクト切り替えのたびに環境構築。毎日10分の無駄...
+                </div>
+            </div>
+
+            <div class="comparison-card after">
+                <h4><span class="icon">:)</span>After: tmuxあり</h4>
+                <ul>
+                    <li>プロジェクトAのセッションを作成</li>
+                    <li>デタッチしてプロジェクトBのセッションへ</li>
+                    <li><span class="key">Ctrl+B</span> → <span class="key">S</span>でセッション一覧</li>
+                    <li>瞬時にプロジェクトAの環境に復帰</li>
+                </ul>
+                <div class="result-highlight">
+                    各プロジェクトの環境がそのまま保持。切り替えは一瞬！
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- まとめ表 -->
+    <div class="highlight">
+        <strong>tmuxで解決できる4つの課題</strong>
+        <table>
+            <thead>
+                <tr>
+                    <th>課題</th>
+                    <th>tmuxなし</th>
+                    <th>tmuxあり</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>接続切断</td>
+                    <td>作業が失われる</td>
+                    <td>セッションが継続</td>
+                </tr>
+                <tr>
+                    <td>複数タスク</td>
+                    <td>ウィンドウ散乱</td>
+                    <td>1画面で完結</td>
+                </tr>
+                <tr>
+                    <td>長時間処理</td>
+                    <td>PC前で待機</td>
+                    <td>離席自由</td>
+                </tr>
+                <tr>
+                    <td>環境切替</td>
+                    <td>毎回再構築</td>
+                    <td>瞬時に復元</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <p>
+        これらのメリットを理解したら、次は具体的なユースケースを見ていきましょう。
+    </p>
+
+</section>

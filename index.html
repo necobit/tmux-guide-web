@@ -1,0 +1,1889 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tmux 初心者ガイド - セッション管理を始めよう</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.7;
+            color: #333;
+            background: #f8f9fa;
+        }
+
+        header {
+            background: #FFFF00;
+            color: #000000;
+            padding: 2rem 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        nav {
+            background: white;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding: 1rem 0;
+        }
+
+        nav li {
+            margin: 0.5rem 1rem;
+        }
+
+        nav a {
+            color: #FFA726;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        nav a:hover {
+            color: #FF8F00;
+        }
+
+        main {
+            background: white;
+            margin: 2rem auto;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        section {
+            padding: 3rem 2rem;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        section:last-child {
+            border-bottom: none;
+        }
+
+        h2 {
+            color: #FFA726;
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 3px solid #FFA726;
+        }
+
+        h3 {
+            color: #555;
+            font-size: 1.5rem;
+            margin: 2rem 0 1rem;
+        }
+
+        p {
+            margin-bottom: 1rem;
+        }
+
+        .highlight {
+            background: #FFFFCC;
+            border-left: 4px solid #FFFF00;
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+
+        .highlight strong {
+            color: #F57F17;
+        }
+
+        code {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 0.2rem 0.5rem;
+            border-radius: 3px;
+            font-family: "SF Mono", Monaco, "Cascadia Code", "Roboto Mono", Consolas, monospace;
+            font-size: 0.9em;
+        }
+
+        pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 1.5rem;
+            border-radius: 6px;
+            overflow-x: auto;
+            margin: 1.5rem 0;
+            line-height: 1.5;
+        }
+
+        pre code {
+            background: none;
+            padding: 0;
+            font-size: 0.95em;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        thead {
+            background: #FFFF00;
+            color: #000000;
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        th {
+            font-weight: 600;
+        }
+
+        tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        tbody tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+
+        ul, ol {
+            margin-left: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        li {
+            margin-bottom: 0.5rem;
+        }
+
+        .key {
+            background: linear-gradient(to bottom, #ffffff, #e0e0e0);
+            border: 1px solid #999;
+            border-radius: 4px;
+            padding: 0.2rem 0.5rem;
+            font-family: monospace;
+            font-weight: bold;
+            box-shadow: 0 2px 0 #999;
+            display: inline-block;
+            margin: 0 0.2rem;
+        }
+
+        .use-case {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .use-case h4 {
+            color: #FF8F00;
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: #666;
+            background: white;
+            margin-top: 2rem;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        /* Before/After 対比レイアウト用スタイル */
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .comparison-card {
+            border-radius: 8px;
+            padding: 1.5rem;
+            position: relative;
+        }
+
+        .comparison-card.before {
+            background: linear-gradient(135deg, #fff5f5 0%, #fed7d7 100%);
+            border: 2px solid #fc8181;
+        }
+
+        .comparison-card.after {
+            background: linear-gradient(135deg, #f0fff4 0%, #c6f6d5 100%);
+            border: 2px solid #68d391;
+        }
+
+        .comparison-card h4 {
+            margin: 0 0 1rem 0;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid currentColor;
+        }
+
+        .comparison-card.before h4 {
+            color: #c53030;
+        }
+
+        .comparison-card.after h4 {
+            color: #276749;
+        }
+
+        .comparison-card .icon {
+            font-size: 1.5rem;
+            margin-right: 0.5rem;
+        }
+
+        .comparison-card ul {
+            margin: 0;
+            padding-left: 1.5rem;
+        }
+
+        .comparison-card li {
+            margin-bottom: 0.5rem;
+        }
+
+        .scenario-box {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .scenario-box h3 {
+            color: #667eea;
+            margin-top: 0;
+            display: flex;
+            align-items: center;
+        }
+
+        .scenario-box h3 .number {
+            background: #667eea;
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 0.75rem;
+            font-size: 1rem;
+        }
+
+        .result-highlight {
+            margin-top: 1rem;
+            padding: 0.75rem 1rem;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+
+        .comparison-card.before .result-highlight {
+            background: #fff5f5;
+            color: #c53030;
+            border-left: 4px solid #fc8181;
+        }
+
+        .comparison-card.after .result-highlight {
+            background: #f0fff4;
+            color: #276749;
+            border-left: 4px solid #68d391;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            h2 {
+                font-size: 1.5rem;
+            }
+
+            nav ul {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            nav li {
+                margin: 0.3rem 0;
+            }
+
+            section {
+                padding: 2rem 1.5rem;
+            }
+
+            .container {
+                padding: 0 1rem;
+            }
+
+            table {
+                font-size: 0.9rem;
+            }
+
+            th, td {
+                padding: 0.7rem 0.5rem;
+            }
+
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>tmux 初心者ガイド</h1>
+            <p class="subtitle">ターミナルマルチプレクサでワークフローを劇的に改善</p>
+        </div>
+    </header>
+
+    <nav>
+        <ul>
+            <li><a href="#what-is-tmux">tmuxとは</a></li>
+            <li><a href="#installation">インストール</a></li>
+            <li><a href="#basic-operations">基本操作</a></li>
+            <li><a href="#keybindings">キーバインド</a></li>
+            <li><a href="#use-cases">ユースケース</a></li>
+            <li><a href="#faq">FAQ</a></li>
+        </ul>
+    </nav>
+
+    <main class="container">
+        <section id="what-is-tmux">
+            <h2>tmuxとは何か</h2>
+
+            <p>
+                <strong>tmux</strong>（ティーマックス）は、ターミナルマルチプレクサと呼ばれるツールです。
+                簡単に言うと、<strong>1つのターミナルウィンドウで複数のターミナルセッションを管理できる</strong>強力なツールです。
+            </p>
+
+            <div class="highlight">
+                <strong>tmuxの3大メリット</strong>
+                <ul>
+                    <li><strong>セッション永続化</strong> - SSH接続が切れても作業を継続できる</li>
+                    <li><strong>画面分割</strong> - 複数のプログラムを同時に表示・操作</li>
+                    <li><strong>リモート作業効率化</strong> - サーバー作業が劇的に快適になる</li>
+                </ul>
+            </div>
+
+            <h3>tmuxが解決する問題</h3>
+            <ul>
+                <li><strong>SSH切断問題</strong>：ネットワークが不安定でもセッションは保持される</li>
+                <li><strong>複数タブ管理</strong>：エディタ、ログ監視、テスト実行を1画面で</li>
+                <li><strong>作業の再開</strong>：PCを再起動しても作業環境をすぐに復元</li>
+                <li><strong>ペア作業</strong>：同じセッションを複数人で共有できる</li>
+            </ul>
+        </section>
+
+        <section id="installation">
+            <h2>インストール方法</h2>
+
+            <h3>macOS</h3>
+            <p>Homebrewを使用してインストール：</p>
+            <pre><code>brew install tmux</code></pre>
+
+            <h3>Ubuntu / Debian</h3>
+            <pre><code>sudo apt update
+sudo apt install tmux</code></pre>
+
+            <h3>CentOS / RHEL / Fedora</h3>
+            <pre><code>sudo yum install tmux</code></pre>
+
+            <h3>その他のLinuxディストリビューション</h3>
+            <p>ソースからビルドする場合：</p>
+            <pre><code>git clone https://github.com/tmux/tmux.git
+cd tmux
+sh autogen.sh
+./configure && make
+sudo make install</code></pre>
+
+            <h3>インストール確認</h3>
+            <pre><code>tmux -V</code></pre>
+            <p>バージョン情報が表示されればインストール成功です。</p>
+        </section>
+
+        <section id="basic-operations">
+            <h2>基本操作</h2>
+
+            <p>tmuxには<strong>セッション</strong>、<strong>ウィンドウ</strong>、<strong>ペイン</strong>という3つの階層があります。</p>
+
+            <div class="highlight">
+                <strong>階層構造イメージ</strong><br>
+                セッション（作業プロジェクト全体）<br>
+                └─ ウィンドウ（タブのようなもの）<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;└─ ペイン（画面分割）
+            </div>
+
+            <h3>セッション（Session）</h3>
+            <p>プロジェクトごとに1つのセッションを作成するイメージです。</p>
+
+            <h4>セッションの作成と開始</h4>
+            <pre><code># 新しいセッションを開始
+tmux
+
+# 名前を付けてセッション作成
+tmux new -s myproject</code></pre>
+
+            <h4>セッションのデタッチ（一時離脱）</h4>
+            <p>キーバインド：<span class="key">Ctrl+B</span> → <span class="key">D</span></p>
+            <p>セッションを終了せずにバックグラウンドで実行継続させます。</p>
+
+            <h4>セッション一覧の表示</h4>
+            <pre><code>tmux ls</code></pre>
+
+            <h4>セッションへのアタッチ（再接続）</h4>
+            <pre><code># 最新のセッションに接続
+tmux attach
+
+# 特定のセッションに接続
+tmux attach -t myproject</code></pre>
+
+            <h4>セッションの削除</h4>
+            <pre><code># 特定のセッション削除
+tmux kill-session -t myproject
+
+# 全セッション削除
+tmux kill-server</code></pre>
+
+        <section id="session-tips">
+            <h3>セッション管理のコツ</h3>
+
+            <p>
+                tmuxセッションを効果的に使うためのベストプラクティスとヒントを紹介します。
+                セッション名の付け方や、複数セッションの管理方法を理解することで、作業効率が大幅に向上します。
+            </p>
+
+            <h4>セッション名の命名規則とベストプラクティス</h4>
+
+            <p>
+                セッション名は、後から識別しやすく、入力しやすいものにすることが重要です。
+                以下の命名規則を参考にしてください。
+            </p>
+
+            <div class="highlight">
+                <strong>推奨する命名パターン</strong>
+                <ul>
+                    <li><strong>プロジェクト名を使う</strong>：<code>myapp-backend</code>, <code>myapp-frontend</code></li>
+                    <li><strong>作業の種類で分ける</strong>：<code>development</code>, <code>testing</code>, <code>monitoring</code></li>
+                    <li><strong>クライアント名やタスク名</strong>：<code>client-a</code>, <code>bugfix-123</code></li>
+                </ul>
+            </div>
+
+            <h5>命名のポイント</h5>
+            <ul>
+                <li><strong>短く、わかりやすく</strong>：長すぎる名前は入力が面倒です（10～20文字程度が理想）</li>
+                <li><strong>一意性を保つ</strong>：同じ名前のセッションは作成できません</li>
+                <li><strong>英数字とハイフン・アンダースコアを推奨</strong>：特殊文字（スペース、記号）はトラブルの元です</li>
+                <li><strong>小文字を使う</strong>：大文字小文字を混在させると、タイプミスが起きやすくなります</li>
+            </ul>
+
+            <h4>セッション名の変更方法</h4>
+
+            <p>
+                既存のセッション名を変更したい場合、セッション内から簡単に変更できます。
+            </p>
+
+            <p>
+                <strong>キーバインド</strong>：<span class="key">Ctrl+B</span> → <span class="key">$</span>
+            </p>
+
+            <p>
+                プロンプトが表示されるので、新しいセッション名を入力してEnterを押します。
+            </p>
+
+            <pre><code># セッション名の変更手順
+1. セッション内で Ctrl+B を押す
+2. $ を押す
+3. 新しいセッション名を入力
+4. Enter で確定</code></pre>
+
+            <h4>デタッチの重要性：SSHが切れても作業が継続する理由</h4>
+
+            <p>
+                <strong>デタッチ</strong>は、tmuxの最も強力な機能の一つです。
+                セッションから一時的に抜けるだけで、セッション自体はバックグラウンドで動き続けます。
+            </p>
+
+            <div class="highlight">
+                <strong>デタッチのキーバインド</strong>：<span class="key">Ctrl+B</span> → <span class="key">D</span>
+            </div>
+
+            <h5>なぜSSH切断でも作業が継続するのか</h5>
+
+            <p>
+                通常、SSHでリモートサーバーに接続して作業している場合、SSH接続が切れると以下のような問題が発生します：
+            </p>
+
+            <ul>
+                <li>実行中のコマンドが強制終了される</li>
+                <li>開いていたファイルが閉じられる</li>
+                <li>作業環境が全て失われ、再度セットアップが必要</li>
+            </ul>
+
+            <p>
+                しかし、tmuxセッション内で作業している場合は異なります：
+            </p>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>状況</th>
+                        <th>tmux未使用</th>
+                        <th>tmux使用（デタッチ後）</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>SSH接続切断</td>
+                        <td>❌ 全ての作業が失われる</td>
+                        <td>✅ セッションは継続</td>
+                    </tr>
+                    <tr>
+                        <td>実行中のプログラム</td>
+                        <td>❌ 強制終了</td>
+                        <td>✅ バックグラウンドで実行継続</td>
+                    </tr>
+                    <tr>
+                        <td>再接続後</td>
+                        <td>❌ 最初からやり直し</td>
+                        <td>✅ アタッチして続きから再開</td>
+                    </tr>
+                    <tr>
+                        <td>長時間タスク（バックアップ等）</td>
+                        <td>❌ 接続を保ち続ける必要がある</td>
+                        <td>✅ デタッチしてログアウト可能</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h5>デタッチの仕組み</h5>
+
+            <p>
+                tmuxは、ターミナルエミュレータとシェルの間に「仮想ターミナル層」を作ります。
+                SSH接続が切れても、この仮想ターミナル層（tmuxセッション）はサーバー上で動き続けます。
+            </p>
+
+            <pre><code># 典型的な使用例
+ssh user@server.com          # サーバーに接続
+tmux new -s work             # tmuxセッション開始
+./long-running-task.sh       # 長時間タスクを開始
+
+# この時点でネットワークが切れても大丈夫！
+
+# 再接続後...
+ssh user@server.com          # 再度サーバーに接続
+tmux attach -t work          # セッションに再接続
+# → タスクはそのまま実行中！</code></pre>
+
+            <h4>複数セッションの使い分け例</h4>
+
+            <p>
+                複数のプロジェクトや作業を並行して進める場合、セッションごとに分けて管理すると効率的です。
+            </p>
+
+            <h5>パターン1：プロジェクトごとに分ける</h5>
+
+            <pre><code># プロジェクトAのセッション
+tmux new -s project-a
+cd ~/projects/project-a
+vim src/main.py
+
+# デタッチ（Ctrl+B → D）
+
+# プロジェクトBのセッション
+tmux new -s project-b
+cd ~/projects/project-b
+npm start
+
+# セッション一覧確認
+tmux ls
+# project-a: 1 windows
+# project-b: 1 windows
+
+# セッション切り替え（Ctrl+B → S）で即座に切り替え</code></pre>
+
+            <h5>パターン2：作業の種類で分ける</h5>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>セッション名</th>
+                        <th>用途</th>
+                        <th>ウィンドウ構成例</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>development</code></td>
+                        <td>開発作業</td>
+                        <td>エディタ / サーバー実行 / Git操作</td>
+                    </tr>
+                    <tr>
+                        <td><code>testing</code></td>
+                        <td>テスト実行</td>
+                        <td>テスト実行 / カバレッジ確認 / ログ監視</td>
+                    </tr>
+                    <tr>
+                        <td><code>monitoring</code></td>
+                        <td>システム監視</td>
+                        <td>CPU/メモリ監視 / ログストリーム / アラート確認</td>
+                    </tr>
+                    <tr>
+                        <td><code>deploy</code></td>
+                        <td>デプロイ作業</td>
+                        <td>デプロイスクリプト / デプロイログ / 本番環境接続</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h5>パターン3：クライアントやタスクで分ける</h5>
+
+            <pre><code># クライアントごとにセッションを作成
+tmux new -s client-alpha
+tmux new -s client-beta
+tmux new -s client-gamma
+
+# タスクIDでセッションを作成
+tmux new -s issue-1234
+tmux new -s bugfix-5678
+tmux new -s feature-9012</code></pre>
+
+            <div class="highlight">
+                <strong>セッション管理のベストプラクティス</strong>
+                <ul>
+                    <li><strong>1プロジェクト = 1セッション</strong>を基本にする</li>
+                    <li><strong>定期的に不要なセッションを削除</strong>：<code>tmux kill-session -t セッション名</code></li>
+                    <li><strong>セッション一覧を確認する習慣</strong>：<code>tmux ls</code>で現在のセッションを把握</li>
+                    <li><strong>作業終了時は明示的にセッションを終了</strong>：無駄なセッションを残さない</li>
+                </ul>
+            </div>
+
+            <h5>複数セッション間の切り替え</h5>
+
+            <p>
+                tmux内部から別のセッションに切り替える方法：
+            </p>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>操作</th>
+                        <th>キーバインド</th>
+                        <th>説明</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>セッション一覧表示</td>
+                        <td><span class="key">Ctrl+B</span> → <span class="key">S</span></td>
+                        <td>対話的に選択して切り替え</td>
+                    </tr>
+                    <tr>
+                        <td>前のセッション</td>
+                        <td><span class="key">Ctrl+B</span> → <span class="key">(</span></td>
+                        <td>セッションリストの前へ</td>
+                    </tr>
+                    <tr>
+                        <td>次のセッション</td>
+                        <td><span class="key">Ctrl+B</span> → <span class="key">)</span></td>
+                        <td>セッションリストの次へ</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p>
+                これらのコツを活用することで、tmuxセッションを効率的に管理し、生産性を最大化できます。
+            </p>
+        </section>
+
+            <h3>ウィンドウ（Window）</h3>
+            <p>ブラウザのタブのように、複数のウィンドウを切り替えて使えます。</p>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>操作</th>
+                        <th>キーバインド</th>
+                        <th>説明</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>新しいウィンドウ作成</td>
+                        <td><span class="key">Ctrl+B</span> → <span class="key">C</span></td>
+                        <td>新規ウィンドウを開く</td>
+                    </tr>
+                    <tr>
+                        <td>次のウィンドウへ</td>
+                        <td><span class="key">Ctrl+B</span> → <span class="key">N</span></td>
+                        <td>Next window</td>
+                    </tr>
+                    <tr>
+                        <td>前のウィンドウへ</td>
+                        <td><span class="key">Ctrl+B</span> → <span class="key">P</span></td>
+                        <td>Previous window</td>
+                    </tr>
+                    <tr>
+                        <td>ウィンドウ番号で移動</td>
+                        <td><span class="key">Ctrl+B</span> → <span class="key">0~9</span></td>
+                        <td>特定のウィンドウへジャンプ</td>
+                    </tr>
+                    <tr>
+                        <td>ウィンドウ一覧表示</td>
+                        <td><span class="key">Ctrl+B</span> → <span class="key">W</span></td>
+                        <td>ウィンドウ選択画面</td>
+                    </tr>
+                    <tr>
+                        <td>ウィンドウ名変更</td>
+                        <td><span class="key">Ctrl+B</span> → <span class="key">,</span></td>
+                        <td>現在のウィンドウ名を編集</td>
+                    </tr>
+                    <tr>
+                        <td>ウィンドウを閉じる</td>
+                        <td><span class="key">Ctrl+B</span> → <span class="key">&</span></td>
+                        <td>確認後にウィンドウ削除</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>ペイン（Pane）</h3>
+            <p>1つのウィンドウを複数のペインに分割できます。</p>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>操作</th>
+                        <th>キーバインド</th>
+                        <th>説明</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>横分割</td>
+                        <td><span class="key">Ctrl+B</span> → <span class="key">%</span></td>
+                        <td>左右に分割</td>
+                    </tr>
+                    <tr>
+                        <td>縦分割</td>
+                        <td><span class="key">Ctrl+B</span> → <span class="key">"</span></td>
+                        <td>上下に分割</td>
+                    </tr>
+                    <tr>
+                        <td>ペイン間移動</td>
+                        <td><span class="key">Ctrl+B</span> → <span class="key">矢印キー</span></td>
+                        <td>上下左右のペインに移動</td>
+                    </tr>
+                    <tr>
+                        <td>ペイン番号表示</td>
+                        <td><span class="key">Ctrl+B</span> → <span class="key">Q</span></td>
+                        <td>番号で特定ペインへ移動</td>
+                    </tr>
+                    <tr>
+                        <td>ペインを閉じる</td>
+                        <td><span class="key">Ctrl+B</span> → <span class="key">X</span></td>
+                        <td>確認後にペイン削除</td>
+                    </tr>
+                    <tr>
+                        <td>ペインのズーム</td>
+                        <td><span class="key">Ctrl+B</span> → <span class="key">Z</span></td>
+                        <td>全画面表示/解除のトグル</td>
+                    </tr>
+                    <tr>
+                        <td>ペインのレイアウト変更</td>
+                        <td><span class="key">Ctrl+B</span> → <span class="key">Space</span></td>
+                        <td>プリセットレイアウトを循環</td>
+                    </tr>
+                    <tr>
+                        <td>ペインサイズ変更</td>
+                        <td><span class="key">Ctrl+B</span> → <span class="key">Ctrl+矢印</span></td>
+                        <td>1行/1列ずつ調整</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section id="keybindings">
+            <h2>よく使うキーバインド一覧</h2>
+
+            <p>
+                すべてのキーバインドは<strong>プレフィックスキー</strong>から始まります。
+                デフォルトは<span class="key">Ctrl+B</span>です。
+            </p>
+
+            <div class="highlight">
+                <strong>使い方</strong><br>
+                <span class="key">Ctrl+B</span>を押してから指を離し、次のキーを押します。<br>
+                例：ウィンドウ作成 = <span class="key">Ctrl+B</span>を押す → 離す → <span class="key">C</span>を押す
+            </div>
+
+<section id="best10">
+    <div class="highlight" style="background: linear-gradient(135deg, #fff3cd 0%, #ffe69c 100%); border-left: 5px solid #ff9800; padding: 2rem; margin-bottom: 2rem;">
+        <h3 style="color: #e65100; margin-top: 0; font-size: 1.8rem; margin-bottom: 1rem;">
+            ⭐ まずこれだけ覚えろ！ベスト10
+        </h3>
+        <p style="color: #555; font-size: 1.1rem; margin-bottom: 0;">
+            <strong>全部のキーバインドを覚える必要はありません。</strong><br>
+            最初はこの10個だけ覚えれば、tmuxの便利さを十分に体感できます。<br>
+            使いながら少しずつ増やしていきましょう。
+        </p>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 80px; text-align: center;">優先度</th>
+                <th style="width: 220px;">キーバインド</th>
+                <th style="width: 200px;">動作</th>
+                <th>使用場面</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr style="background: linear-gradient(to right, #fff9e6, transparent);">
+                <td style="text-align: center; font-size: 1.2rem; font-weight: bold; color: #ff6b6b;">★1</td>
+                <td><span class="key">Ctrl+B</span> → <span class="key">D</span></td>
+                <td><strong>デタッチ</strong><br><small>（セッションから離脱）</small></td>
+                <td>作業を中断して後で再開したい時<br><small>セッションは維持されます</small></td>
+            </tr>
+            <tr style="background: linear-gradient(to right, #fff9e6, transparent);">
+                <td style="text-align: center; font-size: 1.2rem; font-weight: bold; color: #ff6b6b;">★2</td>
+                <td><span class="key">Ctrl+B</span> → <span class="key">C</span></td>
+                <td><strong>新しいウィンドウを作成</strong></td>
+                <td>作業スペースを増やしたい時<br><small>複数のタスクを並行作業</small></td>
+            </tr>
+            <tr>
+                <td style="text-align: center; font-size: 1.2rem; font-weight: bold; color: #ffa726;">★3</td>
+                <td><span class="key">Ctrl+B</span> → <span class="key">N</span></td>
+                <td><strong>次のウィンドウへ移動</strong></td>
+                <td>ウィンドウ間の移動<br><small>Next window</small></td>
+            </tr>
+            <tr>
+                <td style="text-align: center; font-size: 1.2rem; font-weight: bold; color: #ffa726;">★4</td>
+                <td><span class="key">Ctrl+B</span> → <span class="key">P</span></td>
+                <td><strong>前のウィンドウへ移動</strong></td>
+                <td>ウィンドウ間の移動<br><small>Previous window</small></td>
+            </tr>
+            <tr style="background: linear-gradient(to right, #f0f8ff, transparent);">
+                <td style="text-align: center; font-size: 1.2rem; font-weight: bold; color: #42a5f5;">★5</td>
+                <td><span class="key">Ctrl+B</span> → <span class="key">%</span></td>
+                <td><strong>ペインを左右に分割</strong></td>
+                <td>画面を縦に分けたい時<br><small>エディタとログを並べるなど</small></td>
+            </tr>
+            <tr style="background: linear-gradient(to right, #f0f8ff, transparent);">
+                <td style="text-align: center; font-size: 1.2rem; font-weight: bold; color: #42a5f5;">★6</td>
+                <td><span class="key">Ctrl+B</span> → <span class="key">"</span></td>
+                <td><strong>ペインを上下に分割</strong></td>
+                <td>画面を横に分けたい時<br><small>コマンドとログを上下に</small></td>
+            </tr>
+            <tr style="background: linear-gradient(to right, #f0f8ff, transparent);">
+                <td style="text-align: center; font-size: 1.2rem; font-weight: bold; color: #42a5f5;">★7</td>
+                <td><span class="key">Ctrl+B</span> → <span class="key">矢印キー</span></td>
+                <td><strong>ペイン間を移動</strong></td>
+                <td>分割した画面間の移動<br><small>↑↓←→ で直感的に</small></td>
+            </tr>
+            <tr>
+                <td style="text-align: center; font-size: 1.2rem; font-weight: bold; color: #66bb6a;">★8</td>
+                <td><span class="key">Ctrl+B</span> → <span class="key">X</span></td>
+                <td><strong>現在のペインを閉じる</strong></td>
+                <td>不要なペインを削除<br><small>確認メッセージが表示されます</small></td>
+            </tr>
+            <tr>
+                <td style="text-align: center; font-size: 1.2rem; font-weight: bold; color: #9575cd;">★9</td>
+                <td><span class="key">Ctrl+B</span> → <span class="key">[</span></td>
+                <td><strong>コピーモードに入る</strong></td>
+                <td>スクロールや文字列コピー<br><small>矢印キーでスクロール可能</small></td>
+            </tr>
+            <tr>
+                <td style="text-align: center; font-size: 1.2rem; font-weight: bold; color: #78909c;">★10</td>
+                <td><span class="key">Ctrl+B</span> → <span class="key">?</span></td>
+                <td><strong>キーバインド一覧を表示</strong></td>
+                <td>操作を忘れた時<br><small>全てのキーバインドを確認</small></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="highlight" style="margin-top: 2rem;">
+        <strong>💡 学習のコツ</strong>
+        <ul style="margin-top: 0.5rem; margin-bottom: 0;">
+            <li><strong>★1〜2</strong> をまず覚える → tmuxの基本が使えるように</li>
+            <li><strong>★3〜4</strong> を追加 → 複数ウィンドウの切り替えが快適に</li>
+            <li><strong>★5〜7</strong> を追加 → 画面分割で生産性が飛躍的に向上</li>
+            <li><strong>★8〜10</strong> を追加 → 日常的な操作が自由自在に</li>
+        </ul>
+    </div>
+
+    <div style="background: #e8f5e9; border: 2px solid #4caf50; border-radius: 8px; padding: 1.5rem; margin-top: 2rem;">
+        <h4 style="color: #2e7d32; margin-top: 0; margin-bottom: 1rem;">
+            🎯 最初の5分で試してみよう
+        </h4>
+        <ol style="color: #555; line-height: 2;">
+            <li>ターミナルで <code style="background: #fff; padding: 0.2rem 0.5rem; border-radius: 3px; color: #d32f2f;">tmux</code> と入力 → tmux起動</li>
+            <li><span class="key">Ctrl+B</span> → <span class="key">C</span> → 新しいウィンドウ作成</li>
+            <li><span class="key">Ctrl+B</span> → <span class="key">N</span> / <span class="key">P</span> → ウィンドウ切り替え</li>
+            <li><span class="key">Ctrl+B</span> → <span class="key">%</span> → 画面を左右に分割</li>
+            <li><span class="key">Ctrl+B</span> → <span class="key">矢印キー</span> → ペイン間を移動</li>
+            <li><span class="key">Ctrl+B</span> → <span class="key">D</span> → デタッチして終了</li>
+        </ol>
+        <p style="color: #2e7d32; font-weight: bold; margin-bottom: 0;">
+            この6ステップで、tmuxの威力を実感できます！
+        </p>
+    </div>
+</section>
+
+            <h3>セッション管理</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>キーバインド</th>
+                        <th>コマンド</th>
+                        <th>説明</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="key">Ctrl+B</span> → <span class="key">D</span></td>
+                        <td>—</td>
+                        <td>セッションからデタッチ</td>
+                    </tr>
+                    <tr>
+                        <td><span class="key">Ctrl+B</span> → <span class="key">$</span></td>
+                        <td>—</td>
+                        <td>セッション名変更</td>
+                    </tr>
+                    <tr>
+                        <td><span class="key">Ctrl+B</span> → <span class="key">S</span></td>
+                        <td>—</td>
+                        <td>セッション一覧から選択</td>
+                    </tr>
+                    <tr>
+                        <td>—</td>
+                        <td><code>tmux ls</code></td>
+                        <td>セッション一覧表示</td>
+                    </tr>
+                    <tr>
+                        <td>—</td>
+                        <td><code>tmux attach -t NAME</code></td>
+                        <td>セッションに再接続</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>ウィンドウ操作</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>キーバインド</th>
+                        <th>説明</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="key">Ctrl+B</span> → <span class="key">C</span></td>
+                        <td>新しいウィンドウ作成</td>
+                    </tr>
+                    <tr>
+                        <td><span class="key">Ctrl+B</span> → <span class="key">N</span></td>
+                        <td>次のウィンドウへ</td>
+                    </tr>
+                    <tr>
+                        <td><span class="key">Ctrl+B</span> → <span class="key">P</span></td>
+                        <td>前のウィンドウへ</td>
+                    </tr>
+                    <tr>
+                        <td><span class="key">Ctrl+B</span> → <span class="key">0~9</span></td>
+                        <td>ウィンドウ番号で移動</td>
+                    </tr>
+                    <tr>
+                        <td><span class="key">Ctrl+B</span> → <span class="key">W</span></td>
+                        <td>ウィンドウ一覧表示</td>
+                    </tr>
+                    <tr>
+                        <td><span class="key">Ctrl+B</span> → <span class="key">,</span></td>
+                        <td>ウィンドウ名変更</td>
+                    </tr>
+                    <tr>
+                        <td><span class="key">Ctrl+B</span> → <span class="key">&</span></td>
+                        <td>ウィンドウ削除</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>ペイン操作</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>キーバインド</th>
+                        <th>説明</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="key">Ctrl+B</span> → <span class="key">%</span></td>
+                        <td>横分割（左右）</td>
+                    </tr>
+                    <tr>
+                        <td><span class="key">Ctrl+B</span> → <span class="key">"</span></td>
+                        <td>縦分割（上下）</td>
+                    </tr>
+                    <tr>
+                        <td><span class="key">Ctrl+B</span> → <span class="key">矢印</span></td>
+                        <td>ペイン間移動</td>
+                    </tr>
+                    <tr>
+                        <td><span class="key">Ctrl+B</span> → <span class="key">O</span></td>
+                        <td>次のペインへ順番に移動</td>
+                    </tr>
+                    <tr>
+                        <td><span class="key">Ctrl+B</span> → <span class="key">Q</span></td>
+                        <td>ペイン番号表示（番号入力で移動）</td>
+                    </tr>
+                    <tr>
+                        <td><span class="key">Ctrl+B</span> → <span class="key">Z</span></td>
+                        <td>ペインをズーム（全画面化トグル）</td>
+                    </tr>
+                    <tr>
+                        <td><span class="key">Ctrl+B</span> → <span class="key">X</span></td>
+                        <td>ペイン削除</td>
+                    </tr>
+                    <tr>
+                        <td><span class="key">Ctrl+B</span> → <span class="key">Space</span></td>
+                        <td>レイアウト変更（循環）</td>
+                    </tr>
+                    <tr>
+                        <td><span class="key">Ctrl+B</span> → <span class="key">Ctrl+矢印</span></td>
+                        <td>ペインサイズ調整</td>
+                    </tr>
+                    <tr>
+                        <td><span class="key">Ctrl+B</span> → <span class="key">{</span></td>
+                        <td>ペインを左/上に移動</td>
+                    </tr>
+                    <tr>
+                        <td><span class="key">Ctrl+B</span> → <span class="key">}</span></td>
+                        <td>ペインを右/下に移動</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>その他便利な機能</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>キーバインド</th>
+                        <th>説明</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="key">Ctrl+B</span> → <span class="key">?</span></td>
+                        <td>キーバインド一覧表示（ヘルプ）</td>
+                    </tr>
+                    <tr>
+                        <td><span class="key">Ctrl+B</span> → <span class="key">:</span></td>
+                        <td>コマンドプロンプト</td>
+                    </tr>
+                    <tr>
+                        <td><span class="key">Ctrl+B</span> → <span class="key">[</span></td>
+                        <td>コピーモード（スクロール・検索）</td>
+                    </tr>
+                    <tr>
+                        <td><span class="key">Ctrl+B</span> → <span class="key">]</span></td>
+                        <td>コピーバッファをペースト</td>
+                    </tr>
+                    <tr>
+                        <td><span class="key">Ctrl+B</span> → <span class="key">T</span></td>
+                        <td>時計表示</td>
+                    </tr>
+                </tbody>
+            </table>
+
+        <section id="copymode">
+            <h2>コピーモード詳細ガイド</h2>
+
+            <p>
+                tmuxの<strong>コピーモード</strong>は、ターミナルの出力をスクロールしたり、テキストをコピー＆ペーストしたりするための強力な機能です。
+                通常のターミナルではスクロールバーやマウス操作に依存しますが、tmuxのコピーモードではキーボードだけで効率的に操作できます。
+            </p>
+
+            <h3>コピーモードの開始と終了</h3>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>キーバインド</th>
+                        <th>動作</th>
+                        <th>説明</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="key">Ctrl+B</span> → <span class="key">[</span></td>
+                        <td>コピーモード開始</td>
+                        <td>画面のスクロールやテキストのコピーが可能になる</td>
+                    </tr>
+                    <tr>
+                        <td><span class="key">q</span> または <span class="key">Esc</span></td>
+                        <td>コピーモード終了</td>
+                        <td>通常モードに戻る</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>キーバインドの選択方法（vi vs emacs）</h3>
+
+            <p>
+                tmuxのコピーモードには、<strong>emacsスタイル</strong>（デフォルト）と<strong>viスタイル</strong>の2種類のキーバインドがあります。
+            </p>
+
+            <div class="highlight">
+                <strong>viキーバインドに切り替える方法</strong><br>
+                <code>~/.tmux.conf</code> ファイルに以下を追加：<br>
+                <pre><code>set-window-option -g mode-keys vi</code></pre>
+                設定後、tmuxを再起動するか、<code>tmux source-file ~/.tmux.conf</code> で設定を再読み込みしてください。
+            </div>
+
+            <h3>基本操作（emacsスタイル - デフォルト）</h3>
+
+            <h4>カーソル移動</h4>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>キーバインド</th>
+                        <th>動作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="key">↑</span> <span class="key">↓</span> <span class="key">←</span> <span class="key">→</span></td>
+                        <td>カーソルを上下左右に移動</td>
+                    </tr>
+                    <tr>
+                        <td><span class="key">Ctrl+↑</span> / <span class="key">Ctrl+↓</span></td>
+                        <td>ページ単位でスクロール（高速移動）</td>
+                    </tr>
+                    <tr>
+                        <td><span class="key">g</span></td>
+                        <td>バッファの先頭へ移動</td>
+                    </tr>
+                    <tr>
+                        <td><span class="key">G</span></td>
+                        <td>バッファの末尾へ移動</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h4>検索機能</h4>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>キーバインド</th>
+                        <th>動作</th>
+                        <th>説明</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="key">/</span></td>
+                        <td>前方検索（下方向）</td>
+                        <td>検索文字列を入力後、Enterで検索実行</td>
+                    </tr>
+                    <tr>
+                        <td><span class="key">?</span></td>
+                        <td>後方検索（上方向）</td>
+                        <td>検索文字列を入力後、Enterで検索実行</td>
+                    </tr>
+                    <tr>
+                        <td><span class="key">n</span></td>
+                        <td>次の検索結果へ移動</td>
+                        <td>検索方向に沿って次の一致箇所へ</td>
+                    </tr>
+                    <tr>
+                        <td><span class="key">N</span></td>
+                        <td>前の検索結果へ移動</td>
+                        <td>検索方向の逆に前の一致箇所へ</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h4>選択とコピー</h4>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>キーバインド</th>
+                        <th>動作</th>
+                        <th>説明</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="key">Space</span></td>
+                        <td>選択範囲の開始</td>
+                        <td>コピーしたい範囲の始点を設定</td>
+                    </tr>
+                    <tr>
+                        <td><span class="key">Enter</span></td>
+                        <td>選択範囲をコピー</td>
+                        <td>選択した内容をコピーしてコピーモード終了</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>基本操作（viスタイル）</h3>
+
+            <p>viスタイルのキーバインドに切り替えた場合、以下の操作が使えます。</p>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>キーバインド</th>
+                        <th>動作</th>
+                        <th>説明</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="key">h</span> <span class="key">j</span> <span class="key">k</span> <span class="key">l</span></td>
+                        <td>カーソル移動（左下上右）</td>
+                        <td>vim風のカーソル移動</td>
+                    </tr>
+                    <tr>
+                        <td><span class="key">v</span></td>
+                        <td>選択範囲の開始</td>
+                        <td>ビジュアルモードで選択開始</td>
+                    </tr>
+                    <tr>
+                        <td><span class="key">y</span></td>
+                        <td>選択範囲をコピー（yank）</td>
+                        <td>選択した内容をコピーしてコピーモード終了</td>
+                    </tr>
+                    <tr>
+                        <td><span class="key">/</span></td>
+                        <td>前方検索</td>
+                        <td>emacsスタイルと同じ</td>
+                    </tr>
+                    <tr>
+                        <td><span class="key">?</span></td>
+                        <td>後方検索</td>
+                        <td>emacsスタイルと同じ</td>
+                    </tr>
+                    <tr>
+                        <td><span class="key">n</span> / <span class="key">N</span></td>
+                        <td>検索結果の移動</td>
+                        <td>emacsスタイルと同じ</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>ペースト方法</h3>
+
+            <p>コピーした内容を貼り付けるには、コピーモードを終了した後に以下のキーバインドを使用します。</p>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>キーバインド</th>
+                        <th>動作</th>
+                        <th>説明</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="key">Ctrl+B</span> → <span class="key">]</span></td>
+                        <td>ペースト</td>
+                        <td>最後にコピーした内容を貼り付け</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="highlight">
+                <strong>使い方の流れ（emacsスタイル）</strong>
+                <ol>
+                    <li><span class="key">Ctrl+B</span> → <span class="key">[</span> でコピーモード開始</li>
+                    <li>矢印キーでコピーしたい箇所へ移動</li>
+                    <li><span class="key">Space</span> で選択開始</li>
+                    <li>矢印キーで選択範囲を広げる</li>
+                    <li><span class="key">Enter</span> でコピー（自動的にコピーモード終了）</li>
+                    <li><span class="key">Ctrl+B</span> → <span class="key">]</span> でペースト</li>
+                </ol>
+            </div>
+
+            <div class="highlight">
+                <strong>使い方の流れ（viスタイル）</strong>
+                <ol>
+                    <li><span class="key">Ctrl+B</span> → <span class="key">[</span> でコピーモード開始</li>
+                    <li><span class="key">h</span> <span class="key">j</span> <span class="key">k</span> <span class="key">l</span> でコピーしたい箇所へ移動</li>
+                    <li><span class="key">v</span> で選択開始</li>
+                    <li><span class="key">h</span> <span class="key">j</span> <span class="key">k</span> <span class="key">l</span> で選択範囲を広げる</li>
+                    <li><span class="key">y</span> でコピー（自動的にコピーモード終了）</li>
+                    <li><span class="key">Ctrl+B</span> → <span class="key">]</span> でペースト</li>
+                </ol>
+            </div>
+
+            <h3>実践例：ログファイルからエラーメッセージをコピー</h3>
+
+            <pre><code># ログ監視中にエラーを発見
+tail -f /var/log/app.log
+
+# コピーモードに入る
+Ctrl+B → [
+
+# エラーメッセージを検索
+/error
+# → エラー箇所へジャンプ
+
+# 次のエラーへ移動
+n
+
+# エラーメッセージをコピー
+Space（選択開始） → 矢印キーで範囲選択 → Enter（コピー）
+
+# 別のペインやウィンドウでペースト
+Ctrl+B → ]</code></pre>
+
+            <p>
+                コピーモードを使いこなすと、マウスなしでも効率的にターミナル操作ができるようになります。
+                最初はemacsスタイルで慣れてから、必要に応じてviスタイルに切り替えるのがおすすめです。
+            </p>
+        </section>
+        </section>
+
+        <section id="use-cases">
+            <h2>実践的なユースケース</h2>
+
+<section id="before-after">
+    <h2>Before/After: tmuxで変わる作業効率</h2>
+
+    <p>
+        tmuxを使うと日常の作業がどう変わるのか、具体的なシナリオで比較してみましょう。
+        「tmuxなし」と「tmuxあり」の違いを実感してください。
+    </p>
+
+    <!-- シナリオ1: SSH切断 -->
+    <div class="scenario-box">
+        <h3><span class="number">1</span>SSH作業中に接続が切れた場合</h3>
+
+        <div class="comparison-grid">
+            <div class="comparison-card before">
+                <h4><span class="icon">:(</span>Before: tmuxなし</h4>
+                <ul>
+                    <li>サーバーに接続して重要な処理を実行中...</li>
+                    <li>突然ネットワークが不安定に</li>
+                    <li>SSH接続が切断される</li>
+                    <li>実行中のプロセスも強制終了</li>
+                </ul>
+                <div class="result-highlight">
+                    処理が中断され、データが中途半端な状態に。最初からやり直し...
+                </div>
+            </div>
+
+            <div class="comparison-card after">
+                <h4><span class="icon">:)</span>After: tmuxあり</h4>
+                <ul>
+                    <li>tmuxセッション内で処理を実行中...</li>
+                    <li>突然ネットワークが不安定に</li>
+                    <li>SSH接続が切断される</li>
+                    <li><strong>tmuxセッションは継続中</strong></li>
+                </ul>
+                <div class="result-highlight">
+                    再接続して <code>tmux attach</code> するだけ。処理は何事もなく継続！
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- シナリオ2: 複数ターミナル -->
+    <div class="scenario-box">
+        <h3><span class="number">2</span>複数のターミナルを同時に使いたい場合</h3>
+
+        <div class="comparison-grid">
+            <div class="comparison-card before">
+                <h4><span class="icon">:(</span>Before: tmuxなし</h4>
+                <ul>
+                    <li>ターミナル1: エディタを開く</li>
+                    <li>ターミナル2: サーバーを起動</li>
+                    <li>ターミナル3: ログを監視</li>
+                    <li>ターミナル4: テストを実行</li>
+                </ul>
+                <div class="result-highlight">
+                    ウィンドウが散乱。どれがどれだか分からない。切り替えも面倒...
+                </div>
+            </div>
+
+            <div class="comparison-card after">
+                <h4><span class="icon">:)</span>After: tmuxあり</h4>
+                <ul>
+                    <li>1つのウィンドウをペインで分割</li>
+                    <li>左上: エディタ</li>
+                    <li>右上: サーバー</li>
+                    <li>下: ログ監視 + テスト</li>
+                </ul>
+                <div class="result-highlight">
+                    1画面で全てを把握。<span class="key">Ctrl+B</span> → <span class="key">矢印</span>で瞬時に移動！
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- シナリオ3: 長時間ジョブ -->
+    <div class="scenario-box">
+        <h3><span class="number">3</span>長時間かかるジョブを実行する場合</h3>
+
+        <div class="comparison-grid">
+            <div class="comparison-card before">
+                <h4><span class="icon">:(</span>Before: tmuxなし</h4>
+                <ul>
+                    <li>大規模なビルドを開始（推定2時間）</li>
+                    <li>ターミナルを閉じられない</li>
+                    <li>PCをスリープにできない</li>
+                    <li>退勤もできない...</li>
+                </ul>
+                <div class="result-highlight">
+                    処理が終わるまでPCの前で待機。他の作業もできず時間の無駄...
+                </div>
+            </div>
+
+            <div class="comparison-card after">
+                <h4><span class="icon">:)</span>After: tmuxあり</h4>
+                <ul>
+                    <li>tmuxセッションでビルドを開始</li>
+                    <li><span class="key">Ctrl+B</span> → <span class="key">D</span>でデタッチ</li>
+                    <li>PCを閉じて退勤OK</li>
+                    <li>翌日に結果を確認</li>
+                </ul>
+                <div class="result-highlight">
+                    バックグラウンドで処理が継続。自由に離席できる！
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- シナリオ4: 作業環境の保存 -->
+    <div class="scenario-box">
+        <h3><span class="number">4</span>作業環境を保存・復元したい場合</h3>
+
+        <div class="comparison-grid">
+            <div class="comparison-card before">
+                <h4><span class="icon">:(</span>Before: tmuxなし</h4>
+                <ul>
+                    <li>プロジェクトA用にターミナルを5つ開く</li>
+                    <li>各種サーバーやツールを起動</li>
+                    <li>プロジェクトBに切り替えるため全部閉じる</li>
+                    <li>戻る時にまた全部やり直し</li>
+                </ul>
+                <div class="result-highlight">
+                    プロジェクト切り替えのたびに環境構築。毎日10分の無駄...
+                </div>
+            </div>
+
+            <div class="comparison-card after">
+                <h4><span class="icon">:)</span>After: tmuxあり</h4>
+                <ul>
+                    <li>プロジェクトAのセッションを作成</li>
+                    <li>デタッチしてプロジェクトBのセッションへ</li>
+                    <li><span class="key">Ctrl+B</span> → <span class="key">S</span>でセッション一覧</li>
+                    <li>瞬時にプロジェクトAの環境に復帰</li>
+                </ul>
+                <div class="result-highlight">
+                    各プロジェクトの環境がそのまま保持。切り替えは一瞬！
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- まとめ表 -->
+    <div class="highlight">
+        <strong>tmuxで解決できる4つの課題</strong>
+        <table>
+            <thead>
+                <tr>
+                    <th>課題</th>
+                    <th>tmuxなし</th>
+                    <th>tmuxあり</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>接続切断</td>
+                    <td>作業が失われる</td>
+                    <td>セッションが継続</td>
+                </tr>
+                <tr>
+                    <td>複数タスク</td>
+                    <td>ウィンドウ散乱</td>
+                    <td>1画面で完結</td>
+                </tr>
+                <tr>
+                    <td>長時間処理</td>
+                    <td>PC前で待機</td>
+                    <td>離席自由</td>
+                </tr>
+                <tr>
+                    <td>環境切替</td>
+                    <td>毎回再構築</td>
+                    <td>瞬時に復元</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <p>
+        これらのメリットを理解したら、次は具体的なユースケースを見ていきましょう。
+    </p>
+
+</section>
+
+            <div class="use-case">
+                <h4>1. SSH作業でtmuxを使う</h4>
+                <p>リモートサーバーに接続し、ネットワークが切れても作業を継続：</p>
+                <pre><code># サーバーにSSH接続
+ssh user@server.com
+
+# tmuxセッション開始
+tmux new -s work
+
+# 作業開始（例：ログ監視）
+tail -f /var/log/nginx/access.log
+
+# ネットワーク切断されても大丈夫！
+# 再接続後...
+ssh user@server.com
+tmux attach -t work
+# → 作業がそのまま残っている！</code></pre>
+            </div>
+
+            <div class="use-case">
+                <h4>2. Web開発環境の構築</h4>
+                <p>エディタ、サーバー、ログを同時に表示：</p>
+                <pre><code># 開発用セッション作成
+tmux new -s dev
+
+# ウィンドウ1: エディタ
+vim index.html
+
+# 新しいウィンドウ作成（Ctrl+B → C）
+npm run dev
+
+# ペインを分割してログ監視（Ctrl+B → "）
+tail -f logs/app.log
+
+# ペイン間を移動（Ctrl+B → 矢印キー）して効率的に作業</code></pre>
+            </div>
+
+            <div class="use-case">
+                <h4>3. 複数プロジェクトの管理</h4>
+                <p>プロジェクトごとにセッションを作成：</p>
+                <pre><code># プロジェクトAのセッション
+tmux new -s project-a
+cd ~/projects/project-a
+vim src/
+
+# デタッチ（Ctrl+B → D）
+
+# プロジェクトBのセッション
+tmux new -s project-b
+cd ~/projects/project-b
+npm start
+
+# セッション一覧確認
+tmux ls
+# project-a: 1 windows
+# project-b: 1 windows
+
+# セッション切り替え（Ctrl+B → S）で即座に切り替え</code></pre>
+            </div>
+
+            <div class="use-case">
+                <h4>4. 長時間実行タスクのバックグラウンド実行</h4>
+                <p>バックアップやビルドなど、時間のかかる処理を実行：</p>
+                <pre><code># バックアップ用セッション作成
+tmux new -s backup
+
+# バックアップコマンド実行
+rsync -avz --progress /data/ /backup/
+
+# デタッチ（Ctrl+B → D）してログアウト
+# → バックグラウンドで処理は継続
+
+# 翌日、進捗確認
+tmux attach -t backup
+# → 完了していれば結果を確認</code></pre>
+            </div>
+
+            <div class="use-case">
+                <h4>5. ペア作業・画面共有</h4>
+                <p>同じセッションを複数人で共有：</p>
+                <pre><code># ユーザーAがセッション作成
+tmux new -s pair-session
+
+# ユーザーBが同じセッションに接続（同じサーバー上）
+tmux attach -t pair-session
+
+# → 同じ画面を見ながらペアプログラミング可能！</code></pre>
+            </div>
+
+            <h3>よくある作業パターン</h3>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>シナリオ</th>
+                        <th>tmuxの使い方</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>サーバーメンテナンス</td>
+                        <td>ログ監視とコマンド実行を画面分割で並行表示</td>
+                    </tr>
+                    <tr>
+                        <td>データ分析</td>
+                        <td>Python実行 + ログ確認 + ドキュメント参照を3ペイン表示</td>
+                    </tr>
+                    <tr>
+                        <td>コード編集</td>
+                        <td>vim/emacs + テスト実行 + Git操作を複数ウィンドウで管理</td>
+                    </tr>
+                    <tr>
+                        <td>CI/CDパイプライン監視</td>
+                        <td>複数ステージのログを異なるペインで同時監視</td>
+                    </tr>
+                    <tr>
+                        <td>マルチサーバー管理</td>
+                        <td>各サーバーへのSSH接続を別ペインで開き、同時操作</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>tmuxを使い始めるためのステップ</h3>
+            <ol>
+                <li><strong>まずは1つのセッションから</strong>：<code>tmux</code>と入力してセッション開始</li>
+                <li><strong>デタッチとアタッチを試す</strong>：<span class="key">Ctrl+B</span> → <span class="key">D</span>でデタッチ、<code>tmux attach</code>で再接続</li>
+                <li><strong>ペイン分割を試す</strong>：<span class="key">Ctrl+B</span> → <span class="key">%</span>で横分割、<span class="key">Ctrl+B</span> → <span class="key">"</span>で縦分割</li>
+                <li><strong>ウィンドウを追加</strong>：<span class="key">Ctrl+B</span> → <span class="key">C</span>で新規ウィンドウ、<span class="key">Ctrl+B</span> → <span class="key">N/P</span>で切り替え</li>
+                <li><strong>設定ファイルをカスタマイズ</strong>：<code>~/.tmux.conf</code>でキーバインドやデザインを変更</li>
+            </ol>
+
+            <div class="highlight">
+                <strong>覚えておきたい最初の3つのキーバインド</strong>
+                <ul>
+                    <li><span class="key">Ctrl+B</span> → <span class="key">D</span> — デタッチ</li>
+                    <li><span class="key">Ctrl+B</span> → <span class="key">%</span> — 画面分割（横）</li>
+                    <li><span class="key">Ctrl+B</span> → <span class="key">?</span> — ヘルプ表示</li>
+                </ul>
+            </div>
+        </section>
+
+<section id="faq">
+    <h2>FAQ（よくある質問）</h2>
+
+    <p>初心者がつまずきやすいポイントを中心に、よくある質問をまとめました。</p>
+
+    <div style="margin-top: 2rem;">
+        <!-- 基本的な疑問 -->
+        <h3>基本的な疑問</h3>
+
+        <details style="background: #f9f9f9; border-left: 4px solid #667eea; padding: 1rem 1.5rem; margin: 1rem 0; border-radius: 4px; cursor: pointer;">
+            <summary style="font-weight: 600; color: #667eea; font-size: 1.05rem; margin-bottom: 0.5rem;">
+                Q1. tmuxとscreenの違いは何ですか？
+            </summary>
+            <p style="margin-top: 1rem; color: #555;">
+                tmuxはscreenの後継として開発され、より直感的な操作性、縦分割サポート、スクリプト連携の容易さが特徴です。新規で始めるならtmuxがおすすめです。
+            </p>
+        </details>
+
+        <details style="background: #f9f9f9; border-left: 4px solid #667eea; padding: 1rem 1.5rem; margin: 1rem 0; border-radius: 4px; cursor: pointer;">
+            <summary style="font-weight: 600; color: #667eea; font-size: 1.05rem; margin-bottom: 0.5rem;">
+                Q2. プレフィックスキー（Ctrl+B）が押しにくいのですが、変更できますか？
+            </summary>
+            <p style="margin-top: 1rem; color: #555;">
+                はい。<code>~/.tmux.conf</code>で変更できます。<code>Ctrl+A</code>や<code>Ctrl+Space</code>に変更する人が多いです。
+            </p>
+            <p style="color: #555;">設定例：</p>
+            <pre><code># プレフィックスキーをCtrl+Aに変更
+unbind C-b
+set -g prefix C-a
+bind C-a send-prefix</code></pre>
+        </details>
+
+        <details style="background: #f9f9f9; border-left: 4px solid #667eea; padding: 1rem 1.5rem; margin: 1rem 0; border-radius: 4px; cursor: pointer;">
+            <summary style="font-weight: 600; color: #667eea; font-size: 1.05rem; margin-bottom: 0.5rem;">
+                Q3. tmuxを起動したらターミナルの色がおかしくなりました
+            </summary>
+            <p style="margin-top: 1rem; color: #555;">
+                ターミナルの色設定との相性問題です。<code>~/.tmux.conf</code>に以下を追加してみてください。
+            </p>
+            <pre><code># 256色モードを有効化
+set -g default-terminal "screen-256color"</code></pre>
+        </details>
+
+        <details style="background: #f9f9f9; border-left: 4px solid #667eea; padding: 1rem 1.5rem; margin: 1rem 0; border-radius: 4px; cursor: pointer;">
+            <summary style="font-weight: 600; color: #667eea; font-size: 1.05rem; margin-bottom: 0.5rem;">
+                Q4. 設定ファイル（.tmux.conf）はどこに置けばいいですか？
+            </summary>
+            <p style="margin-top: 1rem; color: #555;">
+                ホームディレクトリ直下に<code>~/.tmux.conf</code>という名前で作成します。
+            </p>
+            <pre><code># 設定ファイルの作成
+touch ~/.tmux.conf
+
+# エディタで編集
+vim ~/.tmux.conf</code></pre>
+            <p style="color: #555;">
+                設定変更後は、<code>tmux source-file ~/.tmux.conf</code>で再読み込みするか、tmuxを再起動してください。
+            </p>
+        </details>
+
+        <!-- 操作に関する疑問 -->
+        <h3 style="margin-top: 2.5rem;">操作に関する疑問</h3>
+
+        <details style="background: #f9f9f9; border-left: 4px solid #667eea; padding: 1rem 1.5rem; margin: 1rem 0; border-radius: 4px; cursor: pointer;">
+            <summary style="font-weight: 600; color: #667eea; font-size: 1.05rem; margin-bottom: 0.5rem;">
+                Q5. ペインを閉じるにはどうすればいいですか？
+            </summary>
+            <p style="margin-top: 1rem; color: #555;">
+                ペイン内で<code>exit</code>コマンドを実行するか、<span class="key">Ctrl+B</span> → <span class="key">X</span>で確認後に閉じることができます。
+            </p>
+        </details>
+
+        <details style="background: #f9f9f9; border-left: 4px solid #667eea; padding: 1rem 1.5rem; margin: 1rem 0; border-radius: 4px; cursor: pointer;">
+            <summary style="font-weight: 600; color: #667eea; font-size: 1.05rem; margin-bottom: 0.5rem;">
+                Q6. マウスでスクロールやペイン選択はできますか？
+            </summary>
+            <p style="margin-top: 1rem; color: #555;">
+                はい。<code>~/.tmux.conf</code>に以下を追加するとマウス操作が有効になります。
+            </p>
+            <pre><code># マウス操作を有効化
+set -g mouse on</code></pre>
+            <p style="color: #555;">
+                これにより、マウスでペイン選択、ウィンドウ切り替え、スクロールができるようになります。
+            </p>
+        </details>
+
+        <details style="background: #f9f9f9; border-left: 4px solid #667eea; padding: 1rem 1.5rem; margin: 1rem 0; border-radius: 4px; cursor: pointer;">
+            <summary style="font-weight: 600; color: #667eea; font-size: 1.05rem; margin-bottom: 0.5rem;">
+                Q7. コピーした内容をシステムのクリップボードに送りたい
+            </summary>
+            <p style="margin-top: 1rem; color: #555;">
+                OSによって設定が異なります。
+            </p>
+            <p style="color: #555;"><strong>macOS:</strong></p>
+            <pre><code># macOSの場合（pbcopy連携）
+bind-key -T copy-mode-vi Enter send-keys -X copy-pipe-and-cancel "pbcopy"</code></pre>
+            <p style="color: #555;"><strong>Linux:</strong></p>
+            <pre><code># Linuxの場合（xclip連携）
+bind-key -T copy-mode-vi Enter send-keys -X copy-pipe-and-cancel "xclip -selection clipboard"</code></pre>
+        </details>
+
+        <!-- トラブル関連 -->
+        <h3 style="margin-top: 2.5rem;">トラブル関連</h3>
+
+        <details style="background: #f9f9f9; border-left: 4px solid #667eea; padding: 1rem 1.5rem; margin: 1rem 0; border-radius: 4px; cursor: pointer;">
+            <summary style="font-weight: 600; color: #667eea; font-size: 1.05rem; margin-bottom: 0.5rem;">
+                Q8. 「no server running」というエラーが出ます
+            </summary>
+            <p style="margin-top: 1rem; color: #555;">
+                tmuxサーバーが起動していない状態です。<code>tmux</code>コマンドで新しいセッションを開始するか、既存のセッションが本当にないか<code>tmux ls</code>で確認してください。
+            </p>
+            <pre><code># セッション一覧確認
+tmux ls
+
+# 新しいセッション開始
+tmux new -s mysession</code></pre>
+        </details>
+
+        <details style="background: #f9f9f9; border-left: 4px solid #667eea; padding: 1rem 1.5rem; margin: 1rem 0; border-radius: 4px; cursor: pointer;">
+            <summary style="font-weight: 600; color: #667eea; font-size: 1.05rem; margin-bottom: 0.5rem;">
+                Q9. セッションを間違えて終了してしまいました。復元できますか？
+            </summary>
+            <p style="margin-top: 1rem; color: #555;">
+                残念ながら、終了したセッションは復元できません。重要な作業はこまめにファイルに保存しましょう。
+            </p>
+            <p style="color: #555;">
+                <code>tmux-resurrect</code>プラグインを導入すると、セッション状態を保存・復元できるようになります。
+            </p>
+            <pre><code># tmux-resurrectのインストール例（Tmux Plugin Manager使用）
+# .tmux.confに追加
+set -g @plugin 'tmux-plugins/tmux-resurrect'</code></pre>
+        </details>
+
+        <!-- 応用に関する疑問 -->
+        <h3 style="margin-top: 2.5rem;">応用に関する疑問</h3>
+
+        <details style="background: #f9f9f9; border-left: 4px solid #667eea; padding: 1rem 1.5rem; margin: 1rem 0; border-radius: 4px; cursor: pointer;">
+            <summary style="font-weight: 600; color: #667eea; font-size: 1.05rem; margin-bottom: 0.5rem;">
+                Q10. 設定を変更したのに反映されません
+            </summary>
+            <p style="margin-top: 1rem; color: #555;">
+                <code>~/.tmux.conf</code>を変更した後は、以下のコマンドで再読み込みするか、tmuxを再起動してください。
+            </p>
+            <pre><code># 設定ファイルの再読み込み
+tmux source-file ~/.tmux.conf</code></pre>
+            <p style="color: #555;">
+                もしくは、<span class="key">Ctrl+B</span> → <span class="key">:</span>でコマンドプロンプトを開き、<code>source-file ~/.tmux.conf</code>と入力することもできます。
+            </p>
+        </details>
+
+        <details style="background: #f9f9f9; border-left: 4px solid #667eea; padding: 1rem 1.5rem; margin: 1rem 0; border-radius: 4px; cursor: pointer;">
+            <summary style="font-weight: 600; color: #667eea; font-size: 1.05rem; margin-bottom: 0.5rem;">
+                Q11. 複数人で同じセッションを共有できますか？
+            </summary>
+            <p style="margin-top: 1rem; color: #555;">
+                はい。同じサーバー上で同じセッションに<code>tmux attach</code>すれば、複数人で同じ画面を見ながら作業できます。ペアプログラミングに便利です。
+            </p>
+            <pre><code># ユーザーAがセッション作成
+tmux new -s pair-session
+
+# ユーザーBが同じセッションに接続（同じサーバー上）
+tmux attach -t pair-session</code></pre>
+            <p style="color: #555;">
+                全員が同じ画面を共有するため、一人が操作すると他の人の画面にも即座に反映されます。
+            </p>
+        </details>
+    </div>
+
+    <div class="highlight" style="margin-top: 2.5rem;">
+        <strong>さらに詳しい情報が必要な場合</strong>
+        <p style="margin-top: 0.5rem;">
+            公式ドキュメント（<code>man tmux</code>）や、各セクションの詳細説明をご覧ください。
+        </p>
+    </div>
+</section>
+
+    </main>
+
+    <footer>
+        <p>tmuxでターミナル作業を快適に！</p>
+        <p>さらに詳しい情報は公式ドキュメント（<code>man tmux</code>）をご覧ください。</p>
+    </footer>
+</body>
+</html>

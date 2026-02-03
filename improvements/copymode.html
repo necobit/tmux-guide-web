@@ -1,0 +1,251 @@
+        <section id="copymode">
+            <h2>コピーモード詳細ガイド</h2>
+
+            <p>
+                tmuxの<strong>コピーモード</strong>は、ターミナルの出力をスクロールしたり、テキストをコピー＆ペーストしたりするための強力な機能です。
+                通常のターミナルではスクロールバーやマウス操作に依存しますが、tmuxのコピーモードではキーボードだけで効率的に操作できます。
+            </p>
+
+            <h3>コピーモードの開始と終了</h3>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>キーバインド</th>
+                        <th>動作</th>
+                        <th>説明</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="key">Ctrl+B</span> → <span class="key">[</span></td>
+                        <td>コピーモード開始</td>
+                        <td>画面のスクロールやテキストのコピーが可能になる</td>
+                    </tr>
+                    <tr>
+                        <td><span class="key">q</span> または <span class="key">Esc</span></td>
+                        <td>コピーモード終了</td>
+                        <td>通常モードに戻る</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>キーバインドの選択方法（vi vs emacs）</h3>
+
+            <p>
+                tmuxのコピーモードには、<strong>emacsスタイル</strong>（デフォルト）と<strong>viスタイル</strong>の2種類のキーバインドがあります。
+            </p>
+
+            <div class="highlight">
+                <strong>viキーバインドに切り替える方法</strong><br>
+                <code>~/.tmux.conf</code> ファイルに以下を追加：<br>
+                <pre><code>set-window-option -g mode-keys vi</code></pre>
+                設定後、tmuxを再起動するか、<code>tmux source-file ~/.tmux.conf</code> で設定を再読み込みしてください。
+            </div>
+
+            <h3>基本操作（emacsスタイル - デフォルト）</h3>
+
+            <h4>カーソル移動</h4>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>キーバインド</th>
+                        <th>動作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="key">↑</span> <span class="key">↓</span> <span class="key">←</span> <span class="key">→</span></td>
+                        <td>カーソルを上下左右に移動</td>
+                    </tr>
+                    <tr>
+                        <td><span class="key">Ctrl+↑</span> / <span class="key">Ctrl+↓</span></td>
+                        <td>ページ単位でスクロール（高速移動）</td>
+                    </tr>
+                    <tr>
+                        <td><span class="key">g</span></td>
+                        <td>バッファの先頭へ移動</td>
+                    </tr>
+                    <tr>
+                        <td><span class="key">G</span></td>
+                        <td>バッファの末尾へ移動</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h4>検索機能</h4>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>キーバインド</th>
+                        <th>動作</th>
+                        <th>説明</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="key">/</span></td>
+                        <td>前方検索（下方向）</td>
+                        <td>検索文字列を入力後、Enterで検索実行</td>
+                    </tr>
+                    <tr>
+                        <td><span class="key">?</span></td>
+                        <td>後方検索（上方向）</td>
+                        <td>検索文字列を入力後、Enterで検索実行</td>
+                    </tr>
+                    <tr>
+                        <td><span class="key">n</span></td>
+                        <td>次の検索結果へ移動</td>
+                        <td>検索方向に沿って次の一致箇所へ</td>
+                    </tr>
+                    <tr>
+                        <td><span class="key">N</span></td>
+                        <td>前の検索結果へ移動</td>
+                        <td>検索方向の逆に前の一致箇所へ</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h4>選択とコピー</h4>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>キーバインド</th>
+                        <th>動作</th>
+                        <th>説明</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="key">Space</span></td>
+                        <td>選択範囲の開始</td>
+                        <td>コピーしたい範囲の始点を設定</td>
+                    </tr>
+                    <tr>
+                        <td><span class="key">Enter</span></td>
+                        <td>選択範囲をコピー</td>
+                        <td>選択した内容をコピーしてコピーモード終了</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>基本操作（viスタイル）</h3>
+
+            <p>viスタイルのキーバインドに切り替えた場合、以下の操作が使えます。</p>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>キーバインド</th>
+                        <th>動作</th>
+                        <th>説明</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="key">h</span> <span class="key">j</span> <span class="key">k</span> <span class="key">l</span></td>
+                        <td>カーソル移動（左下上右）</td>
+                        <td>vim風のカーソル移動</td>
+                    </tr>
+                    <tr>
+                        <td><span class="key">v</span></td>
+                        <td>選択範囲の開始</td>
+                        <td>ビジュアルモードで選択開始</td>
+                    </tr>
+                    <tr>
+                        <td><span class="key">y</span></td>
+                        <td>選択範囲をコピー（yank）</td>
+                        <td>選択した内容をコピーしてコピーモード終了</td>
+                    </tr>
+                    <tr>
+                        <td><span class="key">/</span></td>
+                        <td>前方検索</td>
+                        <td>emacsスタイルと同じ</td>
+                    </tr>
+                    <tr>
+                        <td><span class="key">?</span></td>
+                        <td>後方検索</td>
+                        <td>emacsスタイルと同じ</td>
+                    </tr>
+                    <tr>
+                        <td><span class="key">n</span> / <span class="key">N</span></td>
+                        <td>検索結果の移動</td>
+                        <td>emacsスタイルと同じ</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>ペースト方法</h3>
+
+            <p>コピーした内容を貼り付けるには、コピーモードを終了した後に以下のキーバインドを使用します。</p>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>キーバインド</th>
+                        <th>動作</th>
+                        <th>説明</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="key">Ctrl+B</span> → <span class="key">]</span></td>
+                        <td>ペースト</td>
+                        <td>最後にコピーした内容を貼り付け</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="highlight">
+                <strong>使い方の流れ（emacsスタイル）</strong>
+                <ol>
+                    <li><span class="key">Ctrl+B</span> → <span class="key">[</span> でコピーモード開始</li>
+                    <li>矢印キーでコピーしたい箇所へ移動</li>
+                    <li><span class="key">Space</span> で選択開始</li>
+                    <li>矢印キーで選択範囲を広げる</li>
+                    <li><span class="key">Enter</span> でコピー（自動的にコピーモード終了）</li>
+                    <li><span class="key">Ctrl+B</span> → <span class="key">]</span> でペースト</li>
+                </ol>
+            </div>
+
+            <div class="highlight">
+                <strong>使い方の流れ（viスタイル）</strong>
+                <ol>
+                    <li><span class="key">Ctrl+B</span> → <span class="key">[</span> でコピーモード開始</li>
+                    <li><span class="key">h</span> <span class="key">j</span> <span class="key">k</span> <span class="key">l</span> でコピーしたい箇所へ移動</li>
+                    <li><span class="key">v</span> で選択開始</li>
+                    <li><span class="key">h</span> <span class="key">j</span> <span class="key">k</span> <span class="key">l</span> で選択範囲を広げる</li>
+                    <li><span class="key">y</span> でコピー（自動的にコピーモード終了）</li>
+                    <li><span class="key">Ctrl+B</span> → <span class="key">]</span> でペースト</li>
+                </ol>
+            </div>
+
+            <h3>実践例：ログファイルからエラーメッセージをコピー</h3>
+
+            <pre><code># ログ監視中にエラーを発見
+tail -f /var/log/app.log
+
+# コピーモードに入る
+Ctrl+B → [
+
+# エラーメッセージを検索
+/error
+# → エラー箇所へジャンプ
+
+# 次のエラーへ移動
+n
+
+# エラーメッセージをコピー
+Space（選択開始） → 矢印キーで範囲選択 → Enter（コピー）
+
+# 別のペインやウィンドウでペースト
+Ctrl+B → ]</code></pre>
+
+            <p>
+                コピーモードを使いこなすと、マウスなしでも効率的にターミナル操作ができるようになります。
+                最初はemacsスタイルで慣れてから、必要に応じてviスタイルに切り替えるのがおすすめです。
+            </p>
+        </section>

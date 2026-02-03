@@ -1,0 +1,175 @@
+<section id="faq">
+    <h2>FAQ（よくある質問）</h2>
+
+    <p>初心者がつまずきやすいポイントを中心に、よくある質問をまとめました。</p>
+
+    <div style="margin-top: 2rem;">
+        <!-- 基本的な疑問 -->
+        <h3>基本的な疑問</h3>
+
+        <details style="background: #f9f9f9; border-left: 4px solid #667eea; padding: 1rem 1.5rem; margin: 1rem 0; border-radius: 4px; cursor: pointer;">
+            <summary style="font-weight: 600; color: #667eea; font-size: 1.05rem; margin-bottom: 0.5rem;">
+                Q1. tmuxとscreenの違いは何ですか？
+            </summary>
+            <p style="margin-top: 1rem; color: #555;">
+                tmuxはscreenの後継として開発され、より直感的な操作性、縦分割サポート、スクリプト連携の容易さが特徴です。新規で始めるならtmuxがおすすめです。
+            </p>
+        </details>
+
+        <details style="background: #f9f9f9; border-left: 4px solid #667eea; padding: 1rem 1.5rem; margin: 1rem 0; border-radius: 4px; cursor: pointer;">
+            <summary style="font-weight: 600; color: #667eea; font-size: 1.05rem; margin-bottom: 0.5rem;">
+                Q2. プレフィックスキー（Ctrl+B）が押しにくいのですが、変更できますか？
+            </summary>
+            <p style="margin-top: 1rem; color: #555;">
+                はい。<code>~/.tmux.conf</code>で変更できます。<code>Ctrl+A</code>や<code>Ctrl+Space</code>に変更する人が多いです。
+            </p>
+            <p style="color: #555;">設定例：</p>
+            <pre><code># プレフィックスキーをCtrl+Aに変更
+unbind C-b
+set -g prefix C-a
+bind C-a send-prefix</code></pre>
+        </details>
+
+        <details style="background: #f9f9f9; border-left: 4px solid #667eea; padding: 1rem 1.5rem; margin: 1rem 0; border-radius: 4px; cursor: pointer;">
+            <summary style="font-weight: 600; color: #667eea; font-size: 1.05rem; margin-bottom: 0.5rem;">
+                Q3. tmuxを起動したらターミナルの色がおかしくなりました
+            </summary>
+            <p style="margin-top: 1rem; color: #555;">
+                ターミナルの色設定との相性問題です。<code>~/.tmux.conf</code>に以下を追加してみてください。
+            </p>
+            <pre><code># 256色モードを有効化
+set -g default-terminal "screen-256color"</code></pre>
+        </details>
+
+        <details style="background: #f9f9f9; border-left: 4px solid #667eea; padding: 1rem 1.5rem; margin: 1rem 0; border-radius: 4px; cursor: pointer;">
+            <summary style="font-weight: 600; color: #667eea; font-size: 1.05rem; margin-bottom: 0.5rem;">
+                Q4. 設定ファイル（.tmux.conf）はどこに置けばいいですか？
+            </summary>
+            <p style="margin-top: 1rem; color: #555;">
+                ホームディレクトリ直下に<code>~/.tmux.conf</code>という名前で作成します。
+            </p>
+            <pre><code># 設定ファイルの作成
+touch ~/.tmux.conf
+
+# エディタで編集
+vim ~/.tmux.conf</code></pre>
+            <p style="color: #555;">
+                設定変更後は、<code>tmux source-file ~/.tmux.conf</code>で再読み込みするか、tmuxを再起動してください。
+            </p>
+        </details>
+
+        <!-- 操作に関する疑問 -->
+        <h3 style="margin-top: 2.5rem;">操作に関する疑問</h3>
+
+        <details style="background: #f9f9f9; border-left: 4px solid #667eea; padding: 1rem 1.5rem; margin: 1rem 0; border-radius: 4px; cursor: pointer;">
+            <summary style="font-weight: 600; color: #667eea; font-size: 1.05rem; margin-bottom: 0.5rem;">
+                Q5. ペインを閉じるにはどうすればいいですか？
+            </summary>
+            <p style="margin-top: 1rem; color: #555;">
+                ペイン内で<code>exit</code>コマンドを実行するか、<span class="key">Ctrl+B</span> → <span class="key">X</span>で確認後に閉じることができます。
+            </p>
+        </details>
+
+        <details style="background: #f9f9f9; border-left: 4px solid #667eea; padding: 1rem 1.5rem; margin: 1rem 0; border-radius: 4px; cursor: pointer;">
+            <summary style="font-weight: 600; color: #667eea; font-size: 1.05rem; margin-bottom: 0.5rem;">
+                Q6. マウスでスクロールやペイン選択はできますか？
+            </summary>
+            <p style="margin-top: 1rem; color: #555;">
+                はい。<code>~/.tmux.conf</code>に以下を追加するとマウス操作が有効になります。
+            </p>
+            <pre><code># マウス操作を有効化
+set -g mouse on</code></pre>
+            <p style="color: #555;">
+                これにより、マウスでペイン選択、ウィンドウ切り替え、スクロールができるようになります。
+            </p>
+        </details>
+
+        <details style="background: #f9f9f9; border-left: 4px solid #667eea; padding: 1rem 1.5rem; margin: 1rem 0; border-radius: 4px; cursor: pointer;">
+            <summary style="font-weight: 600; color: #667eea; font-size: 1.05rem; margin-bottom: 0.5rem;">
+                Q7. コピーした内容をシステムのクリップボードに送りたい
+            </summary>
+            <p style="margin-top: 1rem; color: #555;">
+                OSによって設定が異なります。
+            </p>
+            <p style="color: #555;"><strong>macOS:</strong></p>
+            <pre><code># macOSの場合（pbcopy連携）
+bind-key -T copy-mode-vi Enter send-keys -X copy-pipe-and-cancel "pbcopy"</code></pre>
+            <p style="color: #555;"><strong>Linux:</strong></p>
+            <pre><code># Linuxの場合（xclip連携）
+bind-key -T copy-mode-vi Enter send-keys -X copy-pipe-and-cancel "xclip -selection clipboard"</code></pre>
+        </details>
+
+        <!-- トラブル関連 -->
+        <h3 style="margin-top: 2.5rem;">トラブル関連</h3>
+
+        <details style="background: #f9f9f9; border-left: 4px solid #667eea; padding: 1rem 1.5rem; margin: 1rem 0; border-radius: 4px; cursor: pointer;">
+            <summary style="font-weight: 600; color: #667eea; font-size: 1.05rem; margin-bottom: 0.5rem;">
+                Q8. 「no server running」というエラーが出ます
+            </summary>
+            <p style="margin-top: 1rem; color: #555;">
+                tmuxサーバーが起動していない状態です。<code>tmux</code>コマンドで新しいセッションを開始するか、既存のセッションが本当にないか<code>tmux ls</code>で確認してください。
+            </p>
+            <pre><code># セッション一覧確認
+tmux ls
+
+# 新しいセッション開始
+tmux new -s mysession</code></pre>
+        </details>
+
+        <details style="background: #f9f9f9; border-left: 4px solid #667eea; padding: 1rem 1.5rem; margin: 1rem 0; border-radius: 4px; cursor: pointer;">
+            <summary style="font-weight: 600; color: #667eea; font-size: 1.05rem; margin-bottom: 0.5rem;">
+                Q9. セッションを間違えて終了してしまいました。復元できますか？
+            </summary>
+            <p style="margin-top: 1rem; color: #555;">
+                残念ながら、終了したセッションは復元できません。重要な作業はこまめにファイルに保存しましょう。
+            </p>
+            <p style="color: #555;">
+                <code>tmux-resurrect</code>プラグインを導入すると、セッション状態を保存・復元できるようになります。
+            </p>
+            <pre><code># tmux-resurrectのインストール例（Tmux Plugin Manager使用）
+# .tmux.confに追加
+set -g @plugin 'tmux-plugins/tmux-resurrect'</code></pre>
+        </details>
+
+        <!-- 応用に関する疑問 -->
+        <h3 style="margin-top: 2.5rem;">応用に関する疑問</h3>
+
+        <details style="background: #f9f9f9; border-left: 4px solid #667eea; padding: 1rem 1.5rem; margin: 1rem 0; border-radius: 4px; cursor: pointer;">
+            <summary style="font-weight: 600; color: #667eea; font-size: 1.05rem; margin-bottom: 0.5rem;">
+                Q10. 設定を変更したのに反映されません
+            </summary>
+            <p style="margin-top: 1rem; color: #555;">
+                <code>~/.tmux.conf</code>を変更した後は、以下のコマンドで再読み込みするか、tmuxを再起動してください。
+            </p>
+            <pre><code># 設定ファイルの再読み込み
+tmux source-file ~/.tmux.conf</code></pre>
+            <p style="color: #555;">
+                もしくは、<span class="key">Ctrl+B</span> → <span class="key">:</span>でコマンドプロンプトを開き、<code>source-file ~/.tmux.conf</code>と入力することもできます。
+            </p>
+        </details>
+
+        <details style="background: #f9f9f9; border-left: 4px solid #667eea; padding: 1rem 1.5rem; margin: 1rem 0; border-radius: 4px; cursor: pointer;">
+            <summary style="font-weight: 600; color: #667eea; font-size: 1.05rem; margin-bottom: 0.5rem;">
+                Q11. 複数人で同じセッションを共有できますか？
+            </summary>
+            <p style="margin-top: 1rem; color: #555;">
+                はい。同じサーバー上で同じセッションに<code>tmux attach</code>すれば、複数人で同じ画面を見ながら作業できます。ペアプログラミングに便利です。
+            </p>
+            <pre><code># ユーザーAがセッション作成
+tmux new -s pair-session
+
+# ユーザーBが同じセッションに接続（同じサーバー上）
+tmux attach -t pair-session</code></pre>
+            <p style="color: #555;">
+                全員が同じ画面を共有するため、一人が操作すると他の人の画面にも即座に反映されます。
+            </p>
+        </details>
+    </div>
+
+    <div class="highlight" style="margin-top: 2.5rem;">
+        <strong>さらに詳しい情報が必要な場合</strong>
+        <p style="margin-top: 0.5rem;">
+            公式ドキュメント（<code>man tmux</code>）や、各セクションの詳細説明をご覧ください。
+        </p>
+    </div>
+</section>
